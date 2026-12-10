@@ -225,7 +225,7 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
 </section>
 <dialog id="deleteDialog" aria-labelledby="deleteTitle"><form id="deleteForm"><div class="dlg-head"><h2 id="deleteTitle">Excluir projeto</h2></div><div class="dlg-body"><p id="deletePrompt"></p><label for="deleteDate">Data de hoje (DDMMAA)</label><input id="deleteDate" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required><p class="error" role="alert" id="deleteError"></p></div><div class="dlg-foot"><button id="cancelDelete" type="button" class="secondary">Cancelar</button><button id="confirmDelete">Excluir projeto</button></div></form></dialog>
 <dialog id="editor" aria-labelledby="editTitle"><form id="editForm"><div class="dlg-head"><span class="eyebrow">Plano 5W2H</span><h2 id="editTitle"></h2></div><div class="dlg-body"><div id="fields" class="fields"></div><p class="error" role="alert" id="error"></p></div><div class="dlg-foot"><button type="button" class="secondary" id="cancel">Cancelar</button><button id="save">Salvar</button></div></form></dialog>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" defer></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" defer></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" defer></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js" defer></script>
 <script>
 const $=id=>document.getElementById(id);
 const localMode=new URLSearchParams(location.search).get('modo')==='local';
@@ -244,7 +244,6 @@ function firebaseFailure(action, err){
  }
  return [action,code,detail].filter(Boolean).join(' · ');
 }
-function cached(){try{return JSON.parse(localStorage.getItem('sese_plans_cache')||localStorage.getItem('lion_db')||'{}').projects||[]}catch{return []}}
 function visible(list){return list.filter(p=>p.vwPlan||['op','fin'].includes(p.sc))}
 function receive(list){projects=visible(list);render()}
 function render(){
@@ -300,8 +299,8 @@ $('editForm').onsubmit=async e=>{
  const {pid,row}=editing;if(!(pid==null?values.name:values.acao)){ $('error').textContent='Preencha o nome.';return }
  if(!localMode&&!ref){$('error').textContent='Conecte-se ao Firebase para salvar. Os campos continuam disponíveis.';return}
  pending=true;$('save').disabled=$('cancel').disabled=true;
- try{const result=await changePlans(data=>{
- let id=pid;if(id==null){id=Math.max(data.nextProjId||1,...data.projects.map(p=>(Number(p.id)||0)+1));data.nextProjId=id+1;data.projects.push({id,name:values.name,vwPlan:true,sc:'op',allowedUsers:'all',rows:[],gantt:[],chat:[]})}
+ try{const result=await changePlans(pid,data=>{
+ let id=pid;if(id==null){id=data.newCloudId??Math.max(data.nextProjId||1,...data.projects.map(p=>(Number(p.id)||0)+1));if(!data.newCloudId)data.nextProjId=id+1;data.projects.push({id,name:values.name,vwPlan:true,sc:'op',allowedUsers:'all',rows:[],gantt:[],chat:[]})}
  else{const p=data.projects.find(p=>p.id===id&&p.vwPlan);if(!p)throw Error('Plano indisponível.');values.status=Number(values.status);
  if(row){const target=p.rows.find(r=>r.id===row.id);if(!target||Object.keys(values).some(k=>String(target[k]??'')!==String(row[k]??'')))throw Error('A ação foi alterada em outra sessão. Reabra para editar.');Object.assign(target,values)}
  else{const rid=Math.max(data.nextRowId||1,...p.rows.map(r=>(Number(r.id)||0)+1));data.nextRowId=rid+1;p.rows.push({id:rid,...values})}}
@@ -331,7 +330,7 @@ $('deleteForm').onsubmit=async e=>{
  const target=deleteTarget;
  pending=true;$('confirmDelete').disabled=$('cancelDelete').disabled=true;
  try{
-   const remaining=await changePlans(data=>{
+   const remaining=await changePlans(target.id,data=>{
      if(code!==dayCode())throw Error('A data mudou. Informe a data de hoje.');
      const project=visible(data.projects).find(item=>item.id===target.id);
      if(!project||project.name!==target.name)throw Error('O projeto mudou ou já foi excluído. Feche esta janela e consulte a lista.');
@@ -371,14 +370,19 @@ async function accessLocal(change){
    tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(failure||tx.error||Error('O navegador recusou a gravação local.'));
  });
 }
-function changePlans(change){
+function changePlans(targetId,change){
  if(localMode)return accessLocal(change);
+ const doc=targetId==null?ref.doc():ref.doc(targetId);
  return firebase.firestore().runTransaction(async tx=>{
-   const snap=await tx.get(ref);
-   const data=snap.exists?JSON.parse(snap.data().db):{users:[],projects:[],nextProjId:1,nextRowId:1,nextGanttId:1};
+   const snap=await tx.get(doc);
+   if((targetId==null)===snap.exists)throw Error('O plano mudou. Atualize a lista.');
+   const others=projects.filter(p=>p.id!==doc.id);
+   const data={projects:snap.exists?[{...snap.data(),id:doc.id}]:[],newCloudId:doc.id};
    const result=change(data);
-   data.saveId=crypto.randomUUID();data.lastSaved=Date.now();
-   tx.set(ref,{db:JSON.stringify(data),updated:new Date().toISOString()},{merge:true});return result;
+   const plan=data.projects[0];
+   if(plan)tx.set(doc,{name:plan.name,rows:plan.rows,vwPlan:true});else tx.delete(doc);
+   const list=plan?[...others,plan]:others;
+   return Array.isArray(result)?list:{id:doc.id,projects:list};
  });
 }
 $('exportLocal').onclick=()=>{
@@ -396,11 +400,18 @@ async function enter(id){$('entry').hidden=true;$('workspace').hidden=false;$('i
    catch(err){$('connection').textContent='Falha ao acessar os rascunhos neste navegador.'}
    return;
  }
- receive(cached());
- try{const fs=firebase.firestore();ref=fs.collection('apps').doc('lion_5w2h');$('connection').textContent='Carregando planos…';
- unsubscribe=ref.onSnapshot(snap=>{try{if(!snap.exists&&snap.metadata.fromCache){$('connection').textContent='Aguardando conexão com o Firebase.';return}const list=snap.exists?JSON.parse(snap.data().db).projects:[];receive(list);
- try{localStorage.setItem('sese_plans_cache',JSON.stringify({projects:visible(list).map(({id,name,rows,sc,vwPlan})=>({id,name,rows,sc,vwPlan}))}))}catch{}
- $('connection').textContent=snap.metadata.fromCache?'Exibindo dados em cache.':''}catch{$('connection').textContent='Falha ao ler os planos.'}},err=>{$('connection').textContent=firebaseFailure('Falha ao conectar',err)})}catch{$('connection').textContent='Sem conexão com o Firebase.'}}
+ receive([]);$('connection').textContent='Conectando ao Firebase…';
+ try{
+   await firebase.auth().signInAnonymously();
+   if(sessionStorage.getItem('sese_vw')!==id)return;
+   ref=firebase.firestore().collection('planos');
+   unsubscribe=ref.onSnapshot({includeMetadataChanges:true},snap=>{
+     if(sessionStorage.getItem('sese_vw')!==id)return;
+     receive(snap.docs.map(d=>({...d.data(),id:d.id})));
+     $('connection').textContent=snap.metadata.fromCache?'Aguardando confirmação do servidor.':snap.metadata.hasPendingWrites?'Salvando alterações…':'Sincronizado com o servidor.';
+   },err=>{$('connection').textContent=firebaseFailure('Falha ao carregar planos',err)});
+ }catch(err){$('connection').textContent=firebaseFailure('Falha ao conectar',err)}
+}
 $('login').onsubmit=e=>{e.preventDefault();const input=$('vw');if(!valid(input.value)){input.setCustomValidity('Confira a matrícula VW e tente novamente.');input.reportValidity();return}sessionStorage.setItem('sese_vw',input.value);enter(input.value)};
 $('vw').oninput=e=>e.target.setCustomValidity('');
 $('logout').onclick=()=>{if(unsubscribe)unsubscribe();ref=null;selected=null;sessionStorage.removeItem('sese_vw');$('workspace').hidden=true;$('entry').hidden=false;$('login').reset();$('vw').focus()};
@@ -408,11 +419,11 @@ window.addEventListener('DOMContentLoaded',()=>{if(localMode){
  document.querySelector('#login .lead').textContent='Entre com sua matrícula para trabalhar em rascunhos salvos neste navegador.';
  document.querySelector('.entry-copy p').textContent='Ações, responsáveis, prazos e custos do seu rascunho local.';
  }try{if(!localMode)firebase.initializeApp({
-      apiKey:            "AIzaSyBY5LeyMDQj28MJYbVHmtggtzzcIgYgHCk",
-      authDomain:        "w2h-lion.firebaseapp.com",
-      projectId:         "w2h-lion",
-      storageBucket:     "w2h-lion.firebasestorage.app",
-      messagingSenderId: "611200932059",
-      appId:             "1:611200932059:web:b110d1743f4c4755bed4fe"
-    })}catch{}const id=sessionStorage.getItem('sese_vw');if(id&&valid(id))enter(id)});
+  "apiKey": "AIzaSyCOM0FSQrjJ_vlab7W_H3ZjUyQHHtUmLOQ",
+  "authDomain": "sese-5w2h.firebaseapp.com",
+  "projectId": "sese-5w2h",
+  "storageBucket": "sese-5w2h.firebasestorage.app",
+  "messagingSenderId": "387682498814",
+  "appId": "1:387682498814:web:419f814bd8700548a4cdaf"
+})}catch{}const id=sessionStorage.getItem('sese_vw');if(id&&valid(id))enter(id)});
 </script></body></html>
