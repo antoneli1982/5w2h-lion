@@ -235,6 +235,10 @@ function element(tag,text){const node=document.createElement(tag);if(text!=null)
 function firebaseFailure(action, err){
  const code=String(err?.code||'').replace(/^firestore\//,'');
  const detail=String(err?.message||'').replace(/https?:\/\/[^\s)]+/g,'[URL]').replace(/AIza[\w-]+/g,'[chave]').slice(0,350);
+ if(code==='failed-precondition' && /database was deleted/i.test(detail)){
+   if(action==='Falha ao excluir')return 'A data está correta. O Firebase recusou a exclusão porque o banco está indisponível. O projeto continua na lista.';
+   return action+'. O banco de dados está indisponível no Firebase.';
+ }
  return [action,code,detail].filter(Boolean).join(' · ');
 }
 function cached(){try{return JSON.parse(localStorage.getItem('sese_plans_cache')||localStorage.getItem('lion_db')||'{}').projects||[]}catch{return []}}
