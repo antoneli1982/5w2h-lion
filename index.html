@@ -232,6 +232,11 @@ const statuses={0:'Não iniciada',25:'Iniciada',50:'Em andamento',75:'Avançada'
 const valid=value=>Array.from(value).length===7 && !/\s/u.test(value);
 let projects=[], selected=null, ref=null, pending=false, editing=null, unsubscribe=null;
 function element(tag,text){const node=document.createElement(tag);if(text!=null)node.textContent=text;return node}
+function firebaseFailure(action, err){
+ const code=String(err?.code||'').replace(/^firestore\//,'');
+ const detail=String(err?.message||'').replace(/https?:\/\/[^\s)]+/g,'[URL]').replace(/AIza[\w-]+/g,'[chave]').slice(0,350);
+ return [action,code,detail].filter(Boolean).join(' · ');
+}
 function cached(){try{return JSON.parse(localStorage.getItem('sese_plans_cache')||localStorage.getItem('lion_db')||'{}').projects||[]}catch{return []}}
 function visible(list){return list.filter(p=>p.vwPlan||['op','fin'].includes(p.sc))}
 function receive(list){projects=visible(list);render()}
@@ -296,7 +301,7 @@ $('editForm').onsubmit=async e=>{
  else{const rid=Math.max(data.nextRowId||1,...p.rows.map(r=>(Number(r.id)||0)+1));data.nextRowId=rid+1;p.rows.push({id:rid,...values})}}
  data.saveId=crypto.randomUUID();data.lastSaved=Date.now();tx.set(ref,{db:JSON.stringify(data),updated:new Date().toISOString()},{merge:true});return {id,projects:data.projects}
  });selected=result.id;receive(result.projects);$('editor').close()}
- catch(err){$('error').textContent=err.code?'Falha ao salvar no Firebase. Confira a conexão e tente novamente.':err.message}
+ catch(err){$('error').textContent=firebaseFailure('Falha ao salvar',err)}
  finally{pending=false;$('save').disabled=$('cancel').disabled=false}
 };
 $('editor').oncancel=e=>{if(pending)e.preventDefault()};$('cancel').onclick=()=>$('editor').close();
@@ -333,14 +338,14 @@ $('deleteForm').onsubmit=async e=>{
      return data.projects;
    });
    selected=null;receive(remaining);$('deleteDialog').close();deleteTarget=null;
- }catch(err){$('deleteError').textContent=err.code?'Falha ao excluir no Firebase. Tente novamente.':err.message}
+ }catch(err){$('deleteError').textContent=firebaseFailure('Falha ao excluir',err)}
  finally{pending=false;$('confirmDelete').disabled=$('cancelDelete').disabled=false}
 };
 function enter(id){$('entry').hidden=true;$('workspace').hidden=false;$('identity').textContent='VW '+id;receive(cached());
  try{const fs=firebase.firestore();ref=fs.collection('apps').doc('lion_5w2h');$('connection').textContent='Carregando planos…';
  unsubscribe=ref.onSnapshot(snap=>{try{if(!snap.exists&&snap.metadata.fromCache){$('connection').textContent='Aguardando conexão com o Firebase.';return}const list=snap.exists?JSON.parse(snap.data().db).projects:[];receive(list);
  try{localStorage.setItem('sese_plans_cache',JSON.stringify({projects:visible(list).map(({id,name,rows,sc,vwPlan})=>({id,name,rows,sc,vwPlan}))}))}catch{}
- $('connection').textContent=snap.metadata.fromCache?'Exibindo dados em cache.':''}catch{$('connection').textContent='Falha ao ler os planos.'}},()=>{$('connection').textContent='Falha ao conectar ao Firebase.'})}catch{$('connection').textContent='Sem conexão com o Firebase.'}}
+ $('connection').textContent=snap.metadata.fromCache?'Exibindo dados em cache.':''}catch{$('connection').textContent='Falha ao ler os planos.'}},err=>{$('connection').textContent=firebaseFailure('Falha ao conectar',err)})}catch{$('connection').textContent='Sem conexão com o Firebase.'}}
 $('login').onsubmit=e=>{e.preventDefault();const input=$('vw');if(!valid(input.value)){input.setCustomValidity('Confira a matrícula VW e tente novamente.');input.reportValidity();return}sessionStorage.setItem('sese_vw',input.value);enter(input.value)};
 $('vw').oninput=e=>e.target.setCustomValidity('');
 $('logout').onclick=()=>{if(unsubscribe)unsubscribe();ref=null;selected=null;sessionStorage.removeItem('sese_vw');$('workspace').hidden=true;$('entry').hidden=false;$('login').reset();$('vw').focus()};
