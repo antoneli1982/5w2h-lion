@@ -596,7 +596,7 @@ function openFieldPage(plan,row,key){
        const after=cellValue(target,key);
        record({event:key==='status'?'Status alterado':'Campo alterado',planId:plan.id,plan:currentPlan.name,
          action:target.acao||'',field:label,before:movementPreview(key==='status'?statusLabel(before):before),
-         after:movementPreview(key==='status'?statusLabel(after):after)});
+         after:movementPreview(key==='status'?statusLabel(after):after)},target);
        return {projects:data.projects};
      });
      receive(result.projects);leave();
@@ -850,7 +850,13 @@ function changePlans(targetId,change){
  const at=Date.now();
  const apply=data=>{
    data.movements??=[];
-   return change(data,event=>data.movements.push({...event,actorSuffix:Array.from(actor).slice(-3).join(''),at}));
+   return change(data,(event,editedRow)=>{
+     const movement={...event,actorSuffix:Array.from(actor).slice(-3).join(''),at};
+     if(!localMode&&editedRow){
+       // A edição e seu histórico são gravados na mesma transação do plano.
+       editedRow.editHistory=[...(editedRow.editHistory??[]),movement];
+     }else data.movements.push(movement);
+   });
  };
  if(localMode)return accessLocal(apply);
  const doc=targetId==null?ref.doc():ref.doc(targetId);
@@ -1139,7 +1145,7 @@ async function enter(id){
    unsubscribe=ref.onSnapshot({includeMetadataChanges:true},snap=>{
      if(sessionStorage.getItem('sese_vw')!==id)return;
      const records=snap.docs.map(d=>({...d.data(),id:d.id}));
-     setMovements([...records.filter(item=>item.kind==='movement'),...importedMovements(records)]);
+     setMovements([...records.filter(item=>item.kind==='movement'),...importedMovements(records),...records.flatMap(plan=>Array.isArray(plan.rows)?plan.rows.flatMap(row=>Array.isArray(row.editHistory)?row.editHistory:[]):[])]);
      receive(records.filter(item=>item.kind!=='movement'));
      $('connection').textContent=snap.metadata.fromCache?'Aguardando confirmação do servidor.':snap.metadata.hasPendingWrites?'Salvando alterações…':'Sincronizado com o servidor.';
    },err=>{$('connection').textContent=firebaseFailure('Falha ao carregar planos',err);movementFailure(err,'Falha ao carregar o histórico')});

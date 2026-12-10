@@ -7,7 +7,7 @@
       "actions": [
         {
           "acao": "01. Etiquetas de posição e porta-paletes",
-          "what": "Repor e proteger as etiquetas de endereço.",
+          "what": "Repor etiquetas de posição ausentes ou danificadas.",
           "why": "Evitar separação no endereço errado.",
           "where": "Depósito 2800, Ala 03, UsiCab e prateleiras das linhas.",
           "when": "Ronda semanal. Prazo final a definir.",
@@ -18,7 +18,7 @@
         },
         {
           "acao": "02. Limpeza de embalagens e equipamentos",
-          "what": "Implantar a rotina de limpeza por área.",
+          "what": "Definir quem limpa cada área e com que frequência.",
           "why": "Evitar enviar material sujo ou molhado à linha.",
           "where": "SAF EA211.2, linhas, transbordo e vasilhame.",
           "when": "Conferir nos últimos 5 minutos de cada turno. Prazo final a definir.",
@@ -29,7 +29,7 @@
         },
         {
           "acao": "03. Racks, paletes e embalagens fora de posição",
-          "what": "Demarcar endereços fixos e conferir a ocupação.",
+          "what": "Demarcar posições de racks, dollys e embalagens vazias.",
           "why": "Evitar mistura de lotes e obstrução de corredores.",
           "where": "EXP12 a EXP14, MOTOR30, transbordo e vasilhame.",
           "when": "Conferir a cada turno. Prazo final a definir.",
@@ -40,7 +40,7 @@
         },
         {
           "acao": "04. Identificação de material no ponto de uso",
-          "what": "Padronizar a posição da etiqueta OT/HU.",
+          "what": "Fixar a OT/HU no ponto padrão.",
           "why": "Evitar entrega de peça incorreta.",
           "where": "Depósito de cabeçotes, blocos EA111, linhas 1 e 2 e sequenciamento.",
           "when": "Auditar diariamente. Prazo final a definir.",
