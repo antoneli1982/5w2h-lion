@@ -161,19 +161,19 @@ progress::-moz-progress-bar{background:var(--brand)}
 .status-pill[data-value="0"]{color:#4d5b6c;background:#edf0f4}
 .status-pill[data-value="25"],.status-pill[data-value="50"]{color:var(--warn);background:var(--warn-bg)}
 .status-pill[data-value="100"]{color:var(--ok);background:var(--ok-bg)}
-.matrix-editor{display:grid;min-width:0;gap:8px}
-.matrix-editor textarea,.matrix-editor select{min-width:0;padding:8px;font-size:1rem}
-.matrix-editor select{padding-right:32px;background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%}
-.matrix-editor textarea{min-height:90px}
-.matrix-controls{display:flex;flex-wrap:wrap;gap:5px}
-.matrix-controls button{min-height:40px;padding:4px 9px;font-size:.72rem;letter-spacing:0;text-transform:none;white-space:normal}
-.matrix-editor .error{margin:0;padding:6px;font-size:.73rem;overflow-wrap:anywhere}
+.field-main{width:100%;max-width:1020px;margin:0 auto;padding:clamp(20px,5vw,52px) var(--gutter)}
+.field-heading{margin-bottom:20px}.field-heading h1{margin:4px 0 10px;font-size:clamp(1.65rem,4vw,2.4rem);color:var(--ink)}
+#fieldAction,#fieldProject,#fieldHint{overflow-wrap:anywhere}#fieldAction{margin:0;font-weight:650;color:var(--muted)}#fieldHint{margin:0;color:var(--muted)}
+#fieldSlot textarea{display:block;width:100%;min-height:clamp(220px,40vh,420px);line-height:1.65;font-size:1rem;resize:none;overflow-y:hidden;box-sizing:border-box}
+#fieldSlot select{width:min(100%,28rem);font-size:1rem}
+.field-controls{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:16px}.field-controls button{min-height:44px}
+#fieldError:empty{display:none}#fieldError{overflow-wrap:anywhere}
 .matrix-message{margin:0 0 12px;font-size:.8rem;color:var(--muted)}
 .matrix-message:empty{display:none}
 #columnHelp{width:min(400px,calc(100% - 24px))}
 #columnEnglish{display:block;margin-bottom:8px;color:var(--brand-700)}
 @media(min-width:1061px){
- .matrix td:has(.matrix-editor){background:var(--brand-50)}
+
 }
 @media(max-width:1060px){
  .scroll{border:0;background:transparent;box-shadow:none;overflow:visible}
@@ -255,6 +255,15 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
  <main><aside id="localNotice" hidden><strong>Rascunho local</strong> · As alterações ficam neste navegador, vinculadas à matrícula. Use a exportação para guardar uma cópia.</aside><div id="metrics" class="metrics"></div><div id="cards" class="grid"></div><p id="matrixMessage" class="matrix-message" role="status"></p><div id="actions"></div><p id="connection" role="status"></p><a id="modeLink" href="?modo=local">Trabalhar em rascunho local</a></main>
  <footer class="footer"><div class="footer-inner"><span><b>SESÉ</b> · Plano de ação 5W2H</span><span>Uso interno</span></div></footer>
 </section>
+<section id="fieldPage" hidden aria-labelledby="fieldTitle">
+ <div class="topbar"><div class="topbar-inner"><b>SESÉ · 5W2H</b><span id="fieldProject"></span></div></div>
+ <main class="field-main"><form id="fieldForm">
+  <header class="field-heading"><p id="fieldAction"></p><h1 id="fieldTitle"></h1><p id="fieldHint"></p></header>
+  <div id="fieldSlot"></div>
+  <p class="error" id="fieldError" role="alert"></p>
+  <div class="field-controls"><button id="fieldCancel" type="button" class="secondary">Cancelar</button><button id="fieldSave">Salvar e voltar à matriz</button></div>
+ </form></main>
+</section>
 <dialog id="deleteDialog" aria-labelledby="deleteTitle"><form id="deleteForm"><div class="dlg-head"><h2 id="deleteTitle">Excluir projeto</h2></div><div class="dlg-body"><p id="deletePrompt"></p><label for="deleteDate">Data de hoje (DDMMAA)</label><input id="deleteDate" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required><p class="error" role="alert" id="deleteError"></p></div><div class="dlg-foot"><button id="cancelDelete" type="button" class="secondary">Cancelar</button><button id="confirmDelete">Excluir projeto</button></div></form></dialog>
 <dialog id="columnHelp" aria-labelledby="columnTitle" aria-describedby="columnEnglish columnDescription">
  <div class="dlg-head"><h2 id="columnTitle"></h2></div>
@@ -284,7 +293,7 @@ const columns=Object.fromEntries(Object.entries(columnHelp)
  .map(([key,[label]])=>[key,label]));
 const statuses={0:'Não iniciada',25:'Iniciada',50:'Em andamento',75:'Avançada',100:'Concluída'};
 const valid=value=>Array.from(value).length===7 && !/\s/u.test(value);
-let projects=[], selected=null, ref=null, pending=false, inlineEdit=null, unsubscribe=null;
+let projects=[], selected=null, ref=null, pending=false, fieldEdit=null, unsubscribe=null;
 function element(tag,text){const node=document.createElement(tag);if(text!=null)node.textContent=text;return node}
 function firebaseFailure(action, err){
  const code=String(err?.code||'').replace(/^firestore\//,'');
@@ -298,7 +307,7 @@ function firebaseFailure(action, err){
 function visible(list){return list.filter(p=>p.vwPlan||['op','fin'].includes(p.sc))}
 function receive(list){
  projects=visible(list);
- if(!inlineEdit)render();
+ if(!fieldEdit)showCurrentView();
 }
 function helpButton(key,mobile=false){
  const [label,term,description]=columnHelp[key];
@@ -339,79 +348,88 @@ function columnCell(tr,key){
  cell.append(helpButton(key,true));
  return cell;
 }
-function editCell(plan,row,key,slot){
+function matrixPosition(){return {x:$('actions').querySelector('.scroll')?.scrollLeft||0,y:window.scrollY}}
+function editCell(plan,row,key){
  if(keepEditing())return;
- const label=columnHelp[key][0], original=cellValue(row,key);
- const form=element('form'), input=key==='status'?statusSelect(original):element('textarea');
- form.className='matrix-editor';
- input.value=original;
- input.required=key==='acao';
- input.setAttribute('aria-label',label);
- const controls=element('div'), save=element('button','Salvar'), cancel=element('button','Cancelar');
- controls.className='matrix-controls';
- cancel.type='button';
- cancel.className='secondary';
- controls.append(save,cancel);
- const error=element('p');
- error.className='error';
- error.setAttribute('role','alert');
- form.append(input,controls,error);
- $('matrixMessage').textContent='';
- slot.replaceChildren(form);
- inlineEdit={input};
-
- function finish(message=''){
-   const left=$('actions').querySelector('.scroll').scrollLeft;
-   inlineEdit=null;
-   render();
-   const wrap=$('actions').querySelector('.scroll');
-   if(wrap)wrap.scrollLeft=left;
-   const next=[...$('actions').querySelectorAll('.matrix-value')].find(button=>
-     button.dataset.rowId===String(row.id)&&button.dataset.column===key);
-   (next||$('primary')).focus({preventScroll:true});
-   $('matrixMessage').textContent=message;
- }
- cancel.onclick=()=>finish();
- form.onkeydown=event=>{
-   if(event.key==='Escape'&&!pending){
-     event.preventDefault();
-     finish();
+ const pos=matrixPosition();
+ history.replaceState({...history.state,matrixPlan:plan.id},'');
+ const route=new URLSearchParams({plano:String(plan.id),linha:String(row.id),campo:key});
+ history.pushState({matrixPlan:plan.id,position:pos,fieldEntry:true},'','#editar?'+route);
+ showCurrentView();
+}
+function showCurrentView(){
+ const route=location.hash.startsWith('#editar?')?new URLSearchParams(location.hash.slice(8)):null;
+ if(route){
+   const plan=projects.find(p=>String(p.id)===route.get('plano'));
+   const row=plan?.rows?.find(r=>String(r.id)===route.get('linha'));
+   const key=route.get('campo');
+   if(plan?.vwPlan&&row&&(Object.hasOwn(columns,key)||key==='status')){
+     selected=plan.id;openFieldPage(plan,row,key);return;
    }
- };
+ }
+ if(selected==null&&history.state?.matrixPlan!=null&&projects.some(p=>p.id===history.state.matrixPlan))selected=history.state.matrixPlan;
+ render();
+}
+function openFieldPage(plan,row,key){
+ const [label,,description]=columnHelp[key], original=cellValue(row,key);
+ const input=key==='status'?statusSelect(original):element('textarea');
+ const form=$('fieldForm'),save=$('fieldSave'),cancel=$('fieldCancel'),error=$('fieldError');
+ const position=history.state?.position||{x:0,y:0};
+ $('fieldTitle').textContent='Editar '+label;
+ $('fieldAction').textContent=key==='acao'?'':row.acao||'';
+ $('fieldProject').textContent=plan.name+(localMode?' · Rascunho local':'');
+ $('fieldHint').textContent=description;error.textContent='';
+ input.value=original;input.required=key==='acao';
+ input.setAttribute('aria-label',label);input.setAttribute('aria-describedby','fieldHint');
+ $('fieldSlot').replaceChildren(input);
+ $('workspace').hidden=true;$('fieldPage').hidden=false;
+ const resize=()=>{if(input.tagName!=='TEXTAREA')return;input.style.height='auto';input.style.height=(input.scrollHeight+input.offsetHeight-input.clientHeight)+'px'};
+ input.oninput=resize;window.addEventListener('resize',resize);resize();
+ fieldEdit={input,url:location.href,state:history.state,close:()=>{
+   window.removeEventListener('resize',resize);fieldEdit=null;
+   $('fieldPage').hidden=true;$('workspace').hidden=false;
+   selected=plan.id;render();
+   const wrap=$('actions').querySelector('.scroll');
+   if(wrap)wrap.scrollLeft=position.x;
+   window.scrollTo(0,position.y);
+   const source=[...$('actions').querySelectorAll('.matrix-value')].find(b=>b.dataset.rowId===String(row.id)&&b.dataset.column===key);
+   (source||$('primary')).focus({preventScroll:true});
+ }};
+ function leave(){
+   if(history.state?.fieldEntry){history.back();return}
+   history.replaceState({matrixPlan:plan.id},'',location.pathname+location.search);
+   fieldEdit.close();
+ }
+ cancel.onclick=leave;
+ form.onkeydown=e=>{if(e.key==='Escape'&&!pending){e.preventDefault();leave()}};
  form.onsubmit=async event=>{
-   event.preventDefault();
-   if(pending)return;
+   event.preventDefault();if(pending)return;
    const value=key==='status'?Number(input.value):input.value.trim();
    if(key==='acao'&&!value){error.textContent='Informe o nome da ação.';input.focus();return}
-   if(value===original){finish();return}
+   if(value===original){leave();return}
    if(!localMode&&!ref){error.textContent='Aguarde a conexão com o Firebase para salvar.';return}
-   pending=true;
-   error.textContent='';
-   save.disabled=cancel.disabled=input.disabled=true;
-   save.textContent='Salvando…';
+   pending=true;error.textContent='';save.disabled=cancel.disabled=input.disabled=true;save.textContent='Salvando…';
    try{
      const result=await changePlans(plan.id,data=>{
        const target=data.projects.find(item=>item.id===plan.id&&item.vwPlan)?.rows.find(item=>item.id===row.id);
-       if(!target||cellValue(target,key)!==original)throw Error('A célula mudou em outra sessão. Cancele e abra a célula atualizada.');
-       target[key]=value;
-       return {projects:data.projects};
+       if(!target||cellValue(target,key)!==original)throw Error('O campo mudou em outra sessão. Cancele e abra o texto atualizado.');
+       target[key]=value;return {projects:data.projects};
      });
-     receive(result.projects);
-     finish('Alteração salva.');
-   }catch(err){
-     error.textContent=firebaseFailure('Falha ao salvar',err);
-   }finally{
-     pending=false;
-     save.disabled=cancel.disabled=input.disabled=false;
-     save.textContent='Salvar';
-     if(inlineEdit)input.focus();
-   }
+     receive(result.projects);leave();
+   }catch(err){error.textContent=firebaseFailure('Falha ao salvar',err)}
+   finally{pending=false;save.disabled=cancel.disabled=input.disabled=false;save.textContent='Salvar e voltar à matriz'}
  };
- input.focus();
+ window.scrollTo(0,0);input.focus({preventScroll:true});
 }
+window.addEventListener('popstate',()=>{
+ if($('entry').hidden===false)return;
+ if(fieldEdit&&pending){history.pushState(fieldEdit.state,'',fieldEdit.url);return}
+ if(fieldEdit){fieldEdit.close();return}
+ showCurrentView();
+});
 function keepEditing(){
- if(!inlineEdit)return false;
- inlineEdit.input.focus();
+ if(!fieldEdit)return false;
+ fieldEdit.input.focus();
  return true;
 }
 function render(){
@@ -437,13 +455,13 @@ function render(){
      const tag=element('span',item.vwPlan?'Plano 5W2H':'Plano anterior · consulta');tag.className='tag'+(item.vwPlan?'':' legacy');
      const meta=element('div');meta.className='meta';const pct=element('span',progress.value+'%');pct.className='pct';meta.append(element('small',done+' de '+rows.length+' ações concluídas'),pct);
      btn.append(tag,element('strong',item.name),meta,progress);
-     btn.onclick=()=>{selected=item.id;render()};$('cards').append(btn);
+     btn.onclick=()=>{selected=item.id;history.replaceState({matrixPlan:item.id},'');render()};$('cards').append(btn);
    }
    return;
  }
  const rows=p.rows||[];$('summary').textContent=(p.vwPlan?'':'Plano anterior · Somente consulta · ')+rows.filter(r=>+r.status===100).length+' de '+rows.length+' ações concluídas';
  if(!rows.length){$('actions').textContent='Nenhuma ação cadastrada.';return}
- $('matrixMessage').textContent=p.vwPlan?'Clique em uma célula para editar ou no nome da coluna para ver a explicação.':'Clique no nome da coluna para ver a explicação.';
+ $('matrixMessage').textContent=p.vwPlan?'Clique em uma célula para abrir a página de edição. Clique no cabeçalho para consultar a explicação.':'Clique no nome da coluna para ver a explicação.';
  const wrap=element('div');
  wrap.className='scroll';
  const table=element('table');
@@ -475,7 +493,7 @@ function render(){
        content.dataset.rowId=String(row.id);
        content.dataset.column=key;
        content.setAttribute('aria-label','Editar '+columnHelp[key][0]+(value!==''?' · '+(key==='status'?statusLabel(value):value):''));
-       content.onclick=()=>editCell(p,row,key,slot);
+       content.onclick=()=>editCell(p,row,key);
      }else{
        content.className='matrix-text';
      }
@@ -541,7 +559,7 @@ $('editForm').onsubmit=async e=>{
  finally{pending=false;$('save').disabled=$('cancel').disabled=false}
 };
 $('editor').oncancel=e=>{if(pending)e.preventDefault()};$('cancel').onclick=()=>$('editor').close();
-$('primary').onclick=()=>openEditor();$('back').onclick=()=>{if(keepEditing())return;selected=null;render()};
+$('primary').onclick=()=>openEditor();$('back').onclick=()=>{if(keepEditing())return;selected=null;history.replaceState(null,'');render()};
 const localDate = new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'2-digit'});
 function dayCode(now=new Date()){return localDate.format(now).replace(/\D/g,'')}
 let deleteTarget=null;
