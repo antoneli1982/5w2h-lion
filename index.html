@@ -595,8 +595,8 @@ function openFieldPage(plan,row,key){
        Object.assign(target,changes);
        const after=cellValue(target,key);
        record({event:key==='status'?'Status alterado':'Campo alterado',planId:plan.id,plan:currentPlan.name,
-         action:target.acao||'',field:label,before:movementPreview(key==='status'?statusLabel(before):before),
-         after:movementPreview(key==='status'?statusLabel(after):after)},target);
+         action:target.acao||'',field:label,before:key==='why'?before:movementPreview(key==='status'?statusLabel(before):before),
+         after:key==='why'?after:movementPreview(key==='status'?statusLabel(after):after)},target);
        return {projects:data.projects};
      });
      receive(result.projects);leave();

@@ -6,9 +6,9 @@
       "evidence": "Recorrências físicas, VW São Carlos, revisão 3. Itens 01 a 17 na ordem do ranking. Responsáveis nominais, datas finais e custos pendentes de definição.",
       "actions": [
         {
-          "acao": "01. Etiquetas de posição e porta-paletes",
+          "acao": "01. Identificação de posições",
           "what": "Repor etiquetas de posição ausentes ou danificadas.",
-          "why": "Evitar separação no endereço errado.",
+          "why": "Evitar separar peças no endereço errado.",
           "where": "Depósito 2800, Ala 03, UsiCab e prateleiras das linhas.",
           "when": "Ronda semanal. Prazo final a definir.",
           "who": "A designar. Área sugerida: Logística e identificação.",
@@ -19,7 +19,7 @@
         {
           "acao": "02. Limpeza de embalagens e equipamentos",
           "what": "Definir quem limpa cada área e com que frequência.",
-          "why": "Evitar enviar material sujo ou molhado à linha.",
+          "why": "Evitar que racks e embalagens cheguem sujos ou molhados à linha.",
           "where": "SAF EA211.2, linhas, transbordo e vasilhame.",
           "when": "Conferir nos últimos 5 minutos de cada turno. Prazo final a definir.",
           "who": "A designar. Área sugerida: Lideranças das áreas.",
@@ -28,9 +28,9 @@
           "status": 0
         },
         {
-          "acao": "03. Racks, paletes e embalagens fora de posição",
+          "acao": "03. Organização de racks e paletes",
           "what": "Demarcar posições de racks, dollys e embalagens vazias.",
-          "why": "Evitar mistura de lotes e obstrução de corredores.",
+          "why": "Evitar mistura de lotes e manter os corredores livres.",
           "where": "EXP12 a EXP14, MOTOR30, transbordo e vasilhame.",
           "when": "Conferir a cada turno. Prazo final a definir.",
           "who": "A designar. Área sugerida: Operação logística.",
