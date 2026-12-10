@@ -302,6 +302,7 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
  <form id="importForm" class="history-panel">
   <div class="dlg-head"><h2 id="importTitle">Importar planos 5W2H</h2></div>
   <div class="dlg-body">
+   <p><button id="loadRecurrence" type="button" class="secondary">Carregar os 17 itens de recorrência</button> <a href="Recorrencias_fisicas_5W2H_01_a_17.json" download>Baixar JSON</a></p>
    <label for="importFile">Arquivo de planos (.json)</label><input id="importFile" type="file" accept=".json,application/json">
    <label for="importText">Ou cole o conteúdo do arquivo</label><textarea id="importText" spellcheck="false"></textarea>
    <p id="importPreview" role="status"></p><p class="error" id="importError" role="alert"></p>
@@ -938,10 +939,70 @@ function applyImportedPlans(incoming,existing,existingNames,save){
  });
  return result;
 }
+const recurrenceBatch='sese-recorrencias-fisicas-rev3-01-a-17';
+const recurrenceSource='Recorrencias_fisicas_5W2H_01_a_17.json';
+const originalTitles=[
+ 'Etiquetas e identificação de posição / porta-paletes faltantes ou avariadas',
+ 'Sujidade de embalagens, prateleiras, porta-paletes, carrinhos e racks',
+ 'Organização: materiais, racks, paletes e embalagens fora de posição ou desalinhados'
+];
+function completeRecurrence(current,incoming,actor,at){
+ if(!current?.vwPlan||current.name!==incoming.name||current.name!==draftName||!Array.isArray(current.rows))
+   throw Error('O projeto de recorrências mudou. Atualize a lista.');
+ if(incoming.rows.length!==17||incoming.rows.some((r,i)=>!r.acao.startsWith(String(i+1).padStart(2,'0')+'. ')))
+   throw Error('O lote precisa conter os itens 01 a 17 em ordem.');
+ const rows=[...current.rows];
+ let nextId=Math.max(0,...rows.map(row=>Number(row.id)||0))+1;
+ let count=0;
+ incoming.rows.forEach((item,i)=>{
+   const key=recurrenceBatch+':'+(i+1);
+   const matches=rows.filter(row=>row.importKey===key||row.acao===item.acao||(i<3&&row.acao===originalTitles[i]));
+   if(matches.length>1)throw Error('Há duas ações correspondentes ao item '+(i+1)+'. Confira o projeto.');
+   if(matches.length){
+     const row=matches[0];
+     if(!row.importKey)rows[rows.indexOf(row)]={...row,importKey:key};
+     return;
+   }
+   rows.push({...item,id:nextId++,importKey:key,importedAt:at,importActor:actor.slice(-3)});
+   count++;
+ });
+ return {plan:{...current,rows},count,changed:rows.some((row,i)=>row!==current.rows[i])};
+}
+async function saveRecurrence(incoming,actor,at){
+ const targets=projects.filter(item=>item.name===incoming.name);
+ if(targets.length!==1)throw Error('É necessário ter exatamente um projeto com o nome '+incoming.name+'.');
+ const target=targets[0];
+ const result=await (localMode?accessLocal(data=>{
+   const index=data.projects.findIndex(item=>item.id===target.id);
+   const result=completeRecurrence(data.projects[index],incoming,actor,at);
+   data.projects[index]=result.plan;
+   if(result.count){
+     data.movements??=[];
+     data.movements.push({event:'Ações importadas',plan:target.name,planId:target.id,actorSuffix:actor.slice(-3),at,action:result.count+' ações'});
+   }
+   return result;
+ }):firebase.firestore().runTransaction(async tx=>{
+   const doc=ref.doc(target.id);
+   const snap=await tx.get(doc);
+   const result=completeRecurrence(snap.exists?{...snap.data(),id:doc.id}:null,incoming,actor,at);
+   if(result.changed)tx.update(doc,{rows:result.plan.rows});
+   return result;
+ }));
+ return {plans:[result.plan],added:0,updated:0,completed:result.count};
+}
+function importedMovements(plans){
+ return plans.flatMap(plan=>(Array.isArray(plan.rows)?plan.rows:[]).filter(row=>row.importKey&&Number.isFinite(row.importedAt)).map(row=>({
+   event:'Ação importada',action:row.acao,at:row.importedAt,actorSuffix:row.importActor,plan:plan.name,planId:plan.id
+ })));
+}
 async function saveImportedPlans(plans){
  const actor=sessionStorage.getItem('sese_vw');
  if(!actor)throw Error('Entre novamente com a matrícula VW.');
  const at=Date.now();
+ if(plans.some(plan=>plan.importBatch===recurrenceBatch)){
+   if(plans.length!==1)throw Error('Importe o lote de recorrências separadamente.');
+   return saveRecurrence(plans[0],actor,at);
+ }
  if(localMode){
    return accessLocal(data=>{
      const existing=new Map(data.projects.map(plan=>[plan.id,plan]));
@@ -994,6 +1055,19 @@ $('openImport').onclick=()=>{
  previewImport();
  $('importDialog').showModal();
 };
+$('loadRecurrence').onclick=async event=>{
+ const button=event.currentTarget;
+ button.disabled=true;
+ $('importText').value='';
+ previewImport();
+ try{
+   const response=await fetch(recurrenceSource,{cache:'no-cache'});
+   if(!response.ok)throw Error('Não foi possível carregar o arquivo de recorrências.');
+   $('importText').value=await response.text();
+   previewImport();
+ }catch(err){$('importError').textContent=err.message}
+ finally{button.disabled=false}
+};
 $('importText').oninput=previewImport;
 $('importFile').onchange=async event=>{
  const file=event.target.files[0];
@@ -1020,6 +1094,7 @@ $('importForm').onsubmit=async event=>{
    receive([...current.values()]);
    $('importDialog').close();
    const messages=[];
+   if(result.completed!=null)messages.push(result.completed?result.completed+' ações acrescentadas ao projeto.':'Os 17 itens já estão no projeto.');
    if(result.added)messages.push(result.added+' planos e '+result.actions+' ações importados.');
    if(result.updated)messages.push(result.updated+' campos Por quê? atualizados.');
    const skipped=plans.length-result.plans.length;
@@ -1064,7 +1139,7 @@ async function enter(id){
    unsubscribe=ref.onSnapshot({includeMetadataChanges:true},snap=>{
      if(sessionStorage.getItem('sese_vw')!==id)return;
      const records=snap.docs.map(d=>({...d.data(),id:d.id}));
-     setMovements(records.filter(item=>item.kind==='movement'));
+     setMovements([...records.filter(item=>item.kind==='movement'),...importedMovements(records)]);
      receive(records.filter(item=>item.kind!=='movement'));
      $('connection').textContent=snap.metadata.fromCache?'Aguardando confirmação do servidor.':snap.metadata.hasPendingWrites?'Salvando alterações…':'Sincronizado com o servidor.';
    },err=>{$('connection').textContent=firebaseFailure('Falha ao carregar planos',err);movementFailure(err,'Falha ao carregar o histórico')});

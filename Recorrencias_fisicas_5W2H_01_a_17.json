@@ -1,0 +1,198 @@
+{
+  "batch": "sese-recorrencias-fisicas-rev3-01-a-17",
+  "plans": [
+    {
+      "name": "ANÁLISE DE RECORRÊNCIA FÍSICA",
+      "evidence": "Recorrências físicas, VW São Carlos, revisão 3. Itens 01 a 17 na ordem do ranking. Responsáveis nominais, datas finais e custos pendentes de definição.",
+      "actions": [
+        {
+          "acao": "01. Etiquetas de posição e porta-paletes",
+          "what": "Repor e proteger as etiquetas de endereço.",
+          "why": "Evitar separação no endereço errado.",
+          "where": "Depósito 2800, Ala 03, UsiCab e prateleiras das linhas.",
+          "when": "Ronda semanal. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Logística e identificação.",
+          "how": "Ponto de impressão e reposição de etiquetas por depósito, ronda semanal e etiqueta resistente a impacto nos 3 primeiros níveis. Evidência: Q2/26: evolução no quesito, mas muitas inconsistências de identificação no depósito 2800 (Ala 03), muitas etiquetas avariadas entre o 1º e o 2º nível dos porta-paletes e etiquetas de circuito regulador avariadas nas prateleiras das duas linhas.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "02. Limpeza de embalagens e equipamentos",
+          "what": "Implantar a rotina de limpeza por área.",
+          "why": "Evitar enviar material sujo ou molhado à linha.",
+          "where": "SAF EA211.2, linhas, transbordo e vasilhame.",
+          "when": "Conferir nos últimos 5 minutos de cada turno. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Lideranças das áreas.",
+          "how": "Plano de limpeza com responsável e frequência por área; check de 5 min no fim do turno; kit de limpeza em cada área. Evidência: Q2/26: porta-paletes do 1º nível com sujidade excessiva (SAF EA211.2), prateleiras e caixas sujas na linha, carrinhos de chicote, embreagem e turbina e embalagens de volante sujos, racks de motores sujos e molhados para a linha, muita sujidade no vasilhame e no transbordo.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "03. Racks, paletes e embalagens fora de posição",
+          "what": "Demarcar endereços fixos e conferir a ocupação.",
+          "why": "Evitar mistura de lotes e obstrução de corredores.",
+          "where": "EXP12 a EXP14, MOTOR30, transbordo e vasilhame.",
+          "when": "Conferir a cada turno. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Operação logística.",
+          "how": "Endereço fixo e demarcado para racks, dollys e vazios; foto-padrão 5S por área; ronda de organização por turno. Evidência: Q2/26: racks da rua EXP13 na EXP14 e racks faltando nas ruas EXP12, EXP14 e MOTOR30; racks vazios e com motores nos corredores; embalagens vazias em ruas de peças no transbordo; embalagens no chão no vasilhame.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "04. Identificação de material no ponto de uso",
+          "what": "Padronizar a posição da etiqueta OT/HU.",
+          "why": "Evitar entrega de peça incorreta.",
+          "where": "Depósito de cabeçotes, blocos EA111, linhas 1 e 2 e sequenciamento.",
+          "when": "Auditar diariamente. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Abastecimento e Qualidade.",
+          "how": "Padrão único de posição da etiqueta OT/HU (foto-padrão no ponto) e auditoria diária na linha. Evidência: Q2/26: material sem HU no depósito de cabeçote e blocos EA111; materiais nas duas linhas sem OT/HU; silicone sem OT na linha 1; OT/HU atual e antiga juntas nos racks de virabrequim da linha 2; volante sem OT no sequenciamento.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "05. Mobiliário, instalações e goteiras",
+          "what": "Retirar peças sob goteiras e abrir chamados de reparo.",
+          "why": "Proteger as peças armazenadas.",
+          "where": "Depósito EA211.2, recebimento e demais pontos avariados.",
+          "when": "Retirar as peças expostas imediatamente. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Logística e Manutenção Predial.",
+          "how": "Lista única de reparos com chamado de manutenção predial, prazo e responsável; retirar de imediato as peças sob as goteiras. Evidência: Q2/26: peças armazenadas no depósito EA211.2 sob goteiras de válvula do sistema de combate a incêndio; paredes e telhados laterais danificados.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "06. Descarga fora da área designada",
+          "what": "Demarcar os boxes da área alternativa.",
+          "why": "Evitar descarga fora do box e excesso de ocupação.",
+          "where": "Marquise e área alternativa do recebimento.",
+          "when": "Acionar o alerta a cada uso da marquise. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Recebimento.",
+          "how": "Demarcar boxes de pulmão com placa e limite de ocupação; alerta visual quando a marquise for usada. Evidência: Q2/26: mesma situação da avaliação anterior, área alternativa sem demarcação e sem identificação.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "07. Condição das embalagens e etiquetas antigas",
+          "what": "Conferir embalagens antes da expedição.",
+          "why": "Evitar envio de peças e etiquetas antigas na devolução.",
+          "where": "Separação, expedição de vazias e transbordo.",
+          "when": "Antes de cada expedição. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Vasilhame e Expedição.",
+          "how": "Ponto de remoção e conferência de etiquetas antes da expedição, com checagem visual e registro. Evidência: Q2/26: embalagens com resíduos de etiquetas na separação e expedidas assim; fornecedores recebendo peças na devolução de vazias; embalagens sujas e molhadas no transbordo e abastecidas na linha.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "08. Limpeza predial e de salas",
+          "what": "Implantar cronograma de limpeza predial.",
+          "why": "Reduzir acúmulo e entrada de sujeira.",
+          "where": "Depósitos, salas, expedição de motores, sequenciamento EA211.2 e sucata.",
+          "when": "Limpar salas semanalmente e pontos altos mensalmente. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Limpeza predial e lideranças locais.",
+          "how": "Cronograma de limpeza predial (alturas e teias mensal, salas semanal) e fechamento da porta de acesso de veículos. Evidência: Q2/26: depósitos com muitas teias de aranha; porta de acesso de veículos aberta trazendo sujeira à expedição de motores; parede do sequenciamento de chicote (EA211.2) a pintar; grade de escoamento de óleo da sucata a limpar.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "09. Documentos e quadros de área",
+          "what": "Revisar os quadros e recolher documentos obsoletos.",
+          "why": "Garantir o uso da versão vigente.",
+          "where": "Lavadora de KLT, transbordo e quadros de time.",
+          "when": "Revisar mensalmente. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Qualidade e lideranças locais.",
+          "how": "Revisão mensal do quadro de time com data e rubrica visível; ajudas visuais expostas no ponto de uso; recolher versões obsoletas. Evidência: Q2/26: documentações antigas da VW expostas na área da lavadora de KLT; book de liberação de embalagens do transbordo a atualizar.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "10. Placas de áreas e identificação de bloqueados",
+          "what": "Identificar as áreas e os racks bloqueados.",
+          "why": "Evitar mistura de lotes e liberação indevida.",
+          "where": "MOTOR30, expedição do vasilhame, quarentena e áreas provisórias.",
+          "when": "Identificar o rack no bloqueio. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Logística e Qualidade.",
+          "how": "Kit de placas fixas por área (quarentena, pendência, provisória, bloqueado) com suporte reforçado; cartão vermelho obrigatório em rack bloqueado. Evidência: Q2/26: racks da rua MOTOR30 sem identificação de bloqueados e sem cartão vermelho da qualidade; expedição do vasilhame sem identificação; faltam identificações de áreas logísticas e depósitos.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "11. Layout divergente ou ausente",
+          "what": "Atualizar as plantas conforme o layout físico.",
+          "why": "Orientar a operação pelas ruas e posições reais.",
+          "where": "Expedição de motores, vasilhame, separação, transbordo e lavagem.",
+          "when": "Prazo final a definir.",
+          "who": "A designar. Área sugerida: Planejamento logístico e lideranças locais.",
+          "how": "Atualizar layouts em planta e fixar versão plastificada na entrada de cada área. Evidência: Q2/26: expedição de motores com layout desatualizado; vasilhame com mais ruas que o documento e separação com layout em alteração desde 01/04/26; transbordo em atualização; lavagem de racks/paletes sem layout.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "12. Avarias em porta-paletes e checklist",
+          "what": "Bloquear posições avariadas e tratar as pendências.",
+          "why": "Reduzir o risco de queda de peças.",
+          "where": "Porta-paletes e grades de proteção, incluindo EA211.1.",
+          "when": "Bloquear e sinalizar no dia da identificação. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Operação, Manutenção e Segurança.",
+          "how": "Bloquear e sinalizar posição com avaria no mesmo dia; mural de pendências do checklist com prazo e responsável. Evidência: Q2/26: grades de proteção avariadas com risco de queda de peças, checklist faltante, proteções de porta-paletes tortas.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "13. Barreiras, empilhamento e arqueamento",
+          "what": "Instalar barreiras, expor o padrão de empilhamento e adequar o dispositivo de arqueamento.",
+          "why": "Reduzir a exposição a impactos e quedas.",
+          "where": "Bancadas próximas a empilhadeiras, recebimento e vasilhame.",
+          "when": "Prazo final a definir.",
+          "who": "A designar. Área sugerida: Operação, Engenharia e Segurança.",
+          "how": "Barreiras físicas nas bancadas, book de empilhamento visual no ponto e dispositivo adequado de fitamento/arqueamento. Evidência: Q2/26: cabo de vassoura usado como apoio no arqueamento de embalagens do vasilhame; risco de queda de peças pelas grades de proteção avariadas.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "14. Avarias em rebocadores e carrinhos",
+          "what": "Executar reparos, pintura e preventiva dos meios de transporte.",
+          "why": "Manter os equipamentos em condição de uso.",
+          "where": "Sequenciamento, rebocadores, prateleiras e carrinhos dolly.",
+          "when": "Seguir o calendário de preventiva existente. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Manutenção e Logística.",
+          "how": "Plano de reparo e pintura com prioridade para carrinhos de sequenciamento e rebocadores; cumprir a preventiva já planejada. Evidência: Q2/26: rebocadores, prateleiras e carrinhos dolly com avarias; carrinhos e dispositivos só com manutenção corretiva; pintura de paletes de usinados e conservação das prateleiras ainda insuficientes.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "15. Segregação das embalagens",
+          "what": "Separar embalagens por condição e propriedade.",
+          "why": "Evitar troca de embalagens e uso de avariadas.",
+          "where": "Vasilhame, separação e transbordo.",
+          "when": "Prazo final a definir.",
+          "who": "A designar. Área sugerida: Vasilhame e Transbordo.",
+          "how": "Áreas demarcadas e identificadas para suja, limpa, avariada e de terceiros. Evidência: Q2/26: embalagens de fornecedores misturadas no vasilhame; uso de embalagens de fornecedores no transbordo; área de quebradas sem controle.",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "16. Demarcação de piso, docas, ruas e boxes",
+          "what": "Programar a repintura e padronizar as faixas.",
+          "why": "Tornar visíveis os limites das posições.",
+          "where": "Área alternativa do recebimento, ruas, docas e boxes.",
+          "when": "Programar por área. Prazo final a definir.",
+          "who": "A designar. Área sugerida: Planejamento logístico e Manutenção Predial.",
+          "how": "Cronograma de repintura por área; padrão de cores e largura de faixa. Evidência: Q2/26: área alternativa do recebimento continua sem demarcação (docas avaliadas como demarcadas).",
+          "howMuch": "A estimar.",
+          "status": 0
+        },
+        {
+          "acao": "17. Disponibilidade e calibração de dispositivos",
+          "what": "Organizar guarda e carga dos dispositivos e sinalizar a calibração.",
+          "why": "Manter equipamentos disponíveis e calibração identificada.",
+          "where": "Picking, recebimento, estações de coletores e tablets e pontos de pesagem.",
+          "when": "Prazo final a definir.",
+          "who": "A designar. Área sugerida: Logística, Manutenção e Metrologia.",
+          "how": "Estação de carga e guarda de coletores e tablets; etiqueta de calibração visível. Evidência: Q1/26 e Q2/26 sem apontamento. Em Q3/25, apenas 15 de 30 pagers em uso e balança sem certificado.",
+          "howMuch": "A estimar.",
+          "status": 0
+        }
+      ]
+    }
+  ]
+}
