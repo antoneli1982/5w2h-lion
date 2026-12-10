@@ -166,15 +166,20 @@ progress::-moz-progress-bar{background:var(--brand)}
 #fieldAction,#fieldProject,#fieldHint{overflow-wrap:anywhere}#fieldAction{margin:0;font-weight:650;color:var(--muted)}#fieldHint{margin:0;color:var(--muted)}
 #fieldSlot textarea{display:block;width:100%;min-height:clamp(220px,40vh,420px);line-height:1.65;font-size:1rem;resize:none;overflow-y:hidden;box-sizing:border-box}
 #fieldSlot select{width:min(100%,28rem);font-size:1rem}
+.schedule-fields{display:grid;gap:8px;min-width:0;margin:0;padding:0;border:0}
+.schedule-fields legend{margin-bottom:8px;font-size:.76rem;font-weight:700}
+.schedule-fields label{min-width:0}
+.schedule-fields input{display:block;min-width:0;font-size:1rem}
+#fieldSlot .schedule-fields{max-width:28rem}
+.schedule-previous{color:var(--muted);font-size:.75rem}
+#fields .schedule-fields{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+#fields .schedule-fields label:first-child{grid-column:auto}
 .field-controls{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:16px}.field-controls button{min-height:44px}
 #fieldError:empty{display:none}#fieldError{overflow-wrap:anywhere}
 .matrix-message{margin:0 0 12px;font-size:.8rem;color:var(--muted)}
 .matrix-message:empty{display:none}
 #columnHelp{width:min(400px,calc(100% - 24px))}
 #columnEnglish{display:block;margin-bottom:8px;color:var(--brand-700)}
-@media(min-width:1061px){
-
-}
 @media(max-width:1060px){
  .scroll{border:0;background:transparent;box-shadow:none;overflow:visible}
  .matrix,.matrix tbody{display:block}
@@ -231,7 +236,7 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
  .toolbar{align-items:stretch;flex-direction:column}
  #primary{width:100%}
  .metrics{margin-top:-60px}.metrics>div{padding:16px 12px}.metrics small{font-size:.58rem;letter-spacing:.1em}
- .fields{grid-template-columns:1fr}
+ .fields,#fields .schedule-fields{grid-template-columns:1fr}
  .dlg-head,.dlg-body,.dlg-foot{padding-left:20px;padding-right:20px}
 
 }
@@ -281,7 +286,7 @@ const columnHelp={
  what:['O quê?','What?','Descreva o que precisa ser feito e qual entrega é esperada.'],
  why:['Por quê?','Why?','Explique o motivo da ação ou o problema que ela precisa resolver.'],
  where:['Onde?','Where?','Indique o local, a área ou a etapa do processo em que a ação será feita.'],
- when:['Quando?','When?','Informe a data ou o prazo de conclusão.'],
+ when:['Quando?','When?','Escolha a data de início e a data de fim da ação nos calendários.'],
  who:['Quem?','Who?','Indique quem é responsável pela execução e pelo acompanhamento.'],
  how:['Como?','How?','Descreva como a ação será executada, incluindo os passos ou recursos necessários.'],
  howMuch:['Quanto custa?','How much?','Registre o custo previsto. Se não houver custo adicional, informe R$ 0,00.'],
@@ -328,7 +333,54 @@ function helpButton(key,mobile=false){
  };
  return button;
 }
+function readSchedule(row){
+ if(Object.hasOwn(row,'whenStart')||Object.hasOwn(row,'whenEnd')){
+   return {start:row.whenStart||'',end:row.whenEnd||'',previous:''};
+ }
+
+ const previous=String(row.when??'').trim();
+ const local=previous.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+ const date=local?[local[3],local[2],local[1]].join('-'):previous;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(date)){
+   const parsed=new Date(date);
+   if(Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===date){
+     return {start:'',end:date,previous:''};
+   }
+ }
+ return {start:'',end:'',previous};
+}
+function formatDate(date){
+ return date.split('-').reverse().join('/');
+}
+function scheduleText(row){
+ const {start,end,previous}=readSchedule(row);
+ return [start?'Início '+formatDate(start):'',end?'Fim '+formatDate(end):''].filter(Boolean).join('\n')||previous;
+}
+function scheduleFields(schedule,showLegend=false){
+ const group=element('fieldset');
+ group.className='schedule-fields';
+ if(showLegend)group.append(element('legend','Quando?'));
+ for(const [name,label,value] of [['whenStart','Data de início',schedule.start],['whenEnd','Data de fim',schedule.end]]){
+   const field=element('label',label), input=element('input');
+   input.type='date';
+   input.name=name;
+   input.value=value;
+   field.append(input);
+   group.append(field);
+ }
+ if(schedule.previous){
+   const note=element('p','Prazo anterior: '+schedule.previous);
+   note.className='schedule-previous';
+   group.append(note);
+ }
+ return group;
+}
+function validSchedule(start,end){
+ return !start||!end||start<=end;
+}
 function cellValue(row,key){
+ if(key==='when')return scheduleText(row);
+
  if(key==='status')return Number(row.status||0);
  return String(row[key]??(key==='howMuch'?row.howmuch:'')??'');
 }
@@ -371,17 +423,24 @@ function showCurrentView(){
  render();
 }
 function openFieldPage(plan,row,key){
- const [label,,description]=columnHelp[key], original=cellValue(row,key);
- const input=key==='status'?statusSelect(original):element('textarea');
+ const [label,,description]=columnHelp[key];
+ const schedule=key==='when'?readSchedule(row):null;
+ const original=schedule?null:cellValue(row,key);
+ const field=schedule?scheduleFields(schedule):key==='status'?statusSelect(original):element('textarea');
+ const input=schedule?field.querySelector('input'):field;
  const form=$('fieldForm'),save=$('fieldSave'),cancel=$('fieldCancel'),error=$('fieldError');
  const position=history.state?.position||{x:0,y:0};
  $('fieldTitle').textContent='Editar '+label;
  $('fieldAction').textContent=key==='acao'?'':row.acao||'';
  $('fieldProject').textContent=plan.name+(localMode?' · Rascunho local':'');
  $('fieldHint').textContent=description;error.textContent='';
- input.value=original;input.required=key==='acao';
- input.setAttribute('aria-label',label);input.setAttribute('aria-describedby','fieldHint');
- $('fieldSlot').replaceChildren(input);
+ if(!schedule){
+   input.value=original;
+   input.required=key==='acao';
+   input.setAttribute('aria-label',label);
+ }
+ field.setAttribute('aria-describedby','fieldHint');
+ $('fieldSlot').replaceChildren(field);
  $('workspace').hidden=true;$('fieldPage').hidden=false;
  const resize=()=>{if(input.tagName!=='TEXTAREA')return;input.style.height='auto';input.style.height=(input.scrollHeight+input.offsetHeight-input.clientHeight)+'px'};
  input.oninput=resize;window.addEventListener('resize',resize);resize();
@@ -405,19 +464,38 @@ function openFieldPage(plan,row,key){
  form.onsubmit=async event=>{
    event.preventDefault();if(pending)return;
    const value=key==='status'?Number(input.value):input.value.trim();
+   const changes=schedule?Object.fromEntries(new FormData(form)):{[key]:value};
    if(key==='acao'&&!value){error.textContent='Informe o nome da ação.';input.focus();return}
-   if(value===original){leave();return}
+   if(schedule&&!validSchedule(changes.whenStart,changes.whenEnd)){
+     error.textContent='A data de fim deve ser igual ou posterior à data de início.';
+     form.elements.whenEnd.focus();
+     return;
+   }
+   const unchanged=schedule?changes.whenStart===schedule.start&&changes.whenEnd===schedule.end:value===original;
+   if(unchanged){leave();return}
    if(!localMode&&!ref){error.textContent='Aguarde a conexão com o Firebase para salvar.';return}
-   pending=true;error.textContent='';save.disabled=cancel.disabled=input.disabled=true;save.textContent='Salvando…';
+   pending=true;error.textContent='';
+   for(const control of form.elements)control.disabled=true;
+   save.textContent='Salvando…';
    try{
      const result=await changePlans(plan.id,data=>{
        const target=data.projects.find(item=>item.id===plan.id&&item.vwPlan)?.rows.find(item=>item.id===row.id);
-       if(!target||cellValue(target,key)!==original)throw Error('O campo mudou em outra sessão. Cancele e abra o texto atualizado.');
-       target[key]=value;return {projects:data.projects};
+       if(!target)throw Error('A ação não está mais disponível.');
+       const current=schedule?readSchedule(target):null;
+       const conflict=schedule?
+         current.start!==schedule.start||current.end!==schedule.end||current.previous!==schedule.previous:
+         cellValue(target,key)!==original;
+       if(conflict)throw Error('A célula mudou em outra sessão. Cancele e abra a célula atualizada.');
+       Object.assign(target,changes);
+       return {projects:data.projects};
      });
      receive(result.projects);leave();
    }catch(err){error.textContent=firebaseFailure('Falha ao salvar',err)}
-   finally{pending=false;save.disabled=cancel.disabled=input.disabled=false;save.textContent='Salvar e voltar à matriz'}
+   finally{
+     pending=false;
+     for(const control of form.elements)control.disabled=false;
+     save.textContent='Salvar e voltar à matriz';
+   }
  };
  window.scrollTo(0,0);input.focus({preventScroll:true});
 }
@@ -530,6 +608,10 @@ function openEditor(){
  $('error').textContent='';
  $('editTitle').textContent=plan?'Nova ação':'Novo projeto';
  for(const [key,label] of Object.entries(plan?columns:{name:'Nome do projeto'})){
+   if(key==='when'){
+     $('fields').append(scheduleFields({start:'',end:'',previous:''},true));
+     continue;
+   }
    const field=element('label',label), input=element(plan?'textarea':'input');
    input.name=key;
    input.required=key==='name'||key==='acao';
@@ -547,6 +629,11 @@ function openEditor(){
 $('editForm').onsubmit=async e=>{
  e.preventDefault();if(pending)return;const values=Object.fromEntries(new FormData(e.target));for(const k in values)values[k]=values[k].trim();
  const pid=selected;if(!(pid==null?values.name:values.acao)){ $('error').textContent='Preencha o nome.';return }
+ if(pid!=null&&!validSchedule(values.whenStart,values.whenEnd)){
+   $('error').textContent='A data de fim deve ser igual ou posterior à data de início.';
+   e.target.elements.whenEnd.focus();
+   return;
+ }
  if(!localMode&&!ref){$('error').textContent='Conecte-se ao Firebase para salvar. Os campos continuam disponíveis.';return}
  pending=true;$('save').disabled=$('cancel').disabled=true;
  try{const result=await changePlans(pid,data=>{
@@ -637,7 +724,11 @@ function changePlans(targetId,change){
 }
 $('exportLocal').onclick=()=>{
  const project=projects.find(p=>p.id===selected);if(!localMode||!project)return;
- const records=[['Projeto',...Object.values(columns),'Status'],...project.rows.map(row=>[project.name,...Object.keys(columns).map(k=>row[k]),statuses[row.status]||''])];
+ const records=[['Projeto',...Object.values(columns),'Status','Data de início','Data de fim'],...project.rows.map(row=>{
+   const schedule=readSchedule(row);
+   return [project.name,...Object.keys(columns).map(key=>key==='when'?schedule.previous:row[key]),
+     statuses[row.status]||'',formatDate(schedule.start),formatDate(schedule.end)];
+ })];
  function csvCell(value){let v=String(value??'');if(/^[\s]*[=@+\-]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}
  const url=URL.createObjectURL(new Blob(['\uFEFF'+records.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download=project.name.replace(/[^\p{L}\p{N} _-]/gu,'_')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
