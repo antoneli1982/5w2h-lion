@@ -896,13 +896,47 @@ function parseImport(raw){
    return {
      id:'import-'+data.batch+'-'+(index+1),name,rows,vwPlan:true,
      evidence:typeof plan.evidence==='string'?plan.evidence.trim().slice(0,1000):'',
-     importBatch:data.batch,importOrder:index+1
+     importBatch:data.batch,importOrder:index+1,
+     previousWhy:plan.actions.map(action=>typeof action.previousWhy==='string'&&action.previousWhy.length<=1000?action.previousWhy.trim():null)
    };
  });
 }
-function importMovement(plan,actor,at){
- return {kind:'movement',event:'Projeto importado',planId:plan.id,plan:plan.name,
-   action:plan.rows.length+(plan.rows.length===1?' ação cadastrada':' ações cadastradas'),actorSuffix:Array.from(actor).slice(-3).join(''),at};
+function updateImportedWhy(current,incoming,previousWhy){
+ if(current.importBatch!==incoming.importBatch||!Array.isArray(current.rows))return null;
+ let count=0;
+ const rows=current.rows.map(row=>{
+   const next=incoming.rows[row.id-1];
+   const previous=previousWhy[row.id-1];
+   if(!next||!previous||row.what!==next.what||row.why!==previous||previous===next.why)return row;
+   count++;
+   return {...row,why:next.why};
+ });
+ return count?{plan:{...current,rows},count}:null;
+}
+function importMovement(plan,actor,at,updated=0){
+ const action=updated?updated+(updated===1?' justificativa revisada':' justificativas revisadas'):
+   plan.rows.length+(plan.rows.length===1?' ação cadastrada':' ações cadastradas');
+ return {kind:'movement',event:updated?'Por quê? atualizado na importação':'Projeto importado',
+   planId:plan.id,plan:plan.name,action,actorSuffix:Array.from(actor).slice(-3).join(''),at};
+}
+function applyImportedPlans(incoming,existing,existingNames,save){
+ const result={plans:[],added:0,actions:0,updated:0};
+ incoming.forEach(({previousWhy,...plan},index)=>{
+   const current=existing.get(plan.id);
+   if(current){
+     const update=updateImportedWhy(current,plan,previousWhy);
+     if(!update)return;
+     save(index,update.plan,update.count);
+     result.plans.push(update.plan);
+     result.updated+=update.count;
+   }else if(!existingNames.has(plan.name)){
+     save(index,plan,0);
+     result.plans.push(plan);
+     result.added++;
+     result.actions+=plan.rows.length;
+   }
+ });
+ return result;
 }
 async function saveImportedPlans(plans){
  const actor=sessionStorage.getItem('sese_vw');
@@ -910,12 +944,15 @@ async function saveImportedPlans(plans){
  const at=Date.now();
  if(localMode){
    return accessLocal(data=>{
-     const existing=new Set(data.projects.flatMap(plan=>[plan.id,plan.name]));
-     const added=plans.filter(plan=>!existing.has(plan.id)&&!existing.has(plan.name));
-     data.projects.push(...added);
-     data.movements??=[];
-     data.movements.push(...added.map(plan=>importMovement(plan,actor,at)));
-     return added;
+     const existing=new Map(data.projects.map(plan=>[plan.id,plan]));
+     const existingNames=new Set(data.projects.map(plan=>plan.name));
+     const result=applyImportedPlans(plans,existing,existingNames,(_index,plan,updated)=>{
+       existing.set(plan.id,plan);
+       data.movements??=[];
+       data.movements.push(importMovement(plan,actor,at,updated));
+     });
+     data.projects=[...existing.values()];
+     return result;
    });
  }
  if(!ref)throw Error('Aguarde a conexão com o painel compartilhado.');
@@ -923,17 +960,18 @@ async function saveImportedPlans(plans){
  const refs=plans.map(plan=>collection.doc(plan.id));
  const historyRefs=plans.map(()=>collection.doc());
  return firebase.firestore().runTransaction(async transaction=>{
-   const existing=await Promise.all(refs.map(item=>transaction.get(item)));
-   const existingNames=new Set(projects.map(plan=>plan.name));
-   const added=[];
-   plans.forEach((plan,index)=>{
-     if(existing[index].exists||existingNames.has(plan.name))return;
-     const {id,...record}=plan;
-     transaction.set(refs[index],record);
-     transaction.set(historyRefs[index],{...importMovement(plan,actor,at),serverAt:firebase.firestore.FieldValue.serverTimestamp()});
-     added.push(plan);
+   const snapshots=await Promise.all(refs.map(item=>transaction.get(item)));
+   const existing=new Map();
+   snapshots.forEach((snapshot,index)=>{
+     if(snapshot.exists)existing.set(plans[index].id,{...snapshot.data(),id:plans[index].id});
    });
-   return added;
+   const existingNames=new Set(projects.map(plan=>plan.name));
+   return applyImportedPlans(plans,existing,existingNames,(index,plan,updated)=>{
+     const {id,...record}=plan;
+     if(updated)transaction.set(refs[index],{rows:plan.rows},{merge:true});
+     else transaction.set(refs[index],record);
+     transaction.set(historyRefs[index],{...importMovement(plan,actor,at,updated),serverAt:firebase.firestore.FieldValue.serverTimestamp()});
+   });
  });
 }
 let importPlans=[];
@@ -976,13 +1014,17 @@ $('importForm').onsubmit=async event=>{
  for(const control of event.target.elements)control.disabled=true;
  $('importError').textContent='';
  try{
-   const added=await saveImportedPlans(plans);
-   const known=new Set(projects.map(plan=>plan.id));
-   receive([...projects,...added.filter(plan=>!known.has(plan.id))]);
+   const result=await saveImportedPlans(plans);
+   const current=new Map(projects.map(plan=>[plan.id,plan]));
+   for(const plan of result.plans)current.set(plan.id,plan);
+   receive([...current.values()]);
    $('importDialog').close();
-   const actions=added.reduce((sum,plan)=>sum+plan.rows.length,0);
-   const skipped=plans.length-added.length;
-   $('matrixMessage').textContent=added.length+' planos e '+actions+' ações importados.'+(skipped?' '+skipped+' planos já cadastrados.':'');
+   const messages=[];
+   if(result.added)messages.push(result.added+' planos e '+result.actions+' ações importados.');
+   if(result.updated)messages.push(result.updated+' campos Por quê? atualizados.');
+   const skipped=plans.length-result.plans.length;
+   if(skipped)messages.push(skipped+' planos já cadastrados, sem alteração.');
+   $('matrixMessage').textContent=messages.join(' ');
  }catch(err){$('importError').textContent=firebaseFailure('Falha ao importar',err)}
  finally{
    pending=false;
