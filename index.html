@@ -262,7 +262,13 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .project-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #removeProject,#removeProject:hover{background:#fff;color:#98212c;border:1px solid #e7bbc0}
-.row-insert-controls{display:flex;align-items:center;flex-wrap:wrap;gap:0 2px}
+.action-slot{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.action-slot .remove-row{align-self:flex-start;margin-bottom:8px}
+.row-insert-controls{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:0 2px;margin-top:auto;padding-top:5px;border-top:1px solid var(--line);text-align:right}
+@media(min-width:1061px){
+ .matrix td.action-cell{height:1px}
+ .action-slot{height:100%}
+}
 .row-insert-label{font-size:.65rem;font-weight:700;white-space:nowrap}
 .row-insert-arrows{display:inline-flex}
 .insert-row{display:inline-flex;align-items:center;justify-content:center;width:32px;min-width:32px;height:28px;min-height:28px;padding:0;background:transparent;color:var(--brand-700);border:0;font-size:.95rem;line-height:1;letter-spacing:normal;white-space:nowrap}
@@ -757,8 +763,9 @@ function render(){
      }
      slot.append(content);
      if(key==='acao'&&p.vwPlan){
+       cell.classList.add('action-cell');slot.className='action-slot';
        const controls=element('div');controls.className='row-insert-controls';
-       const caption=element('span','ADD PÁGINA');caption.className='row-insert-label';
+       const caption=element('span','ADICIONAR PÁGINA');caption.className='row-insert-label';
        const arrows=element('span');arrows.className='row-insert-arrows';
        controls.append(caption,arrows);
        for(const position of ['acima','abaixo']){
@@ -770,12 +777,11 @@ function render(){
          insert.onclick=()=>openEditor({planId:p.id,rowId:row.id,position});
          arrows.append(insert);
        }
-       slot.append(controls);
        const remove=element('button','Excluir ação');
        remove.type='button';remove.className='remove-row';
        remove.setAttribute('aria-label','Excluir ação · '+numberedAction(row,index));
        remove.onclick=()=>openDelete(p,row);
-       slot.append(remove);
+       slot.append(remove,controls);
      }
      cell.append(slot);
    }
