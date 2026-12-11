@@ -140,6 +140,17 @@ progress::-webkit-progress-value{background:var(--brand)}
 progress::-moz-progress-bar{background:var(--brand)}
 
 /* Matriz 5W2H */
+.matrix-help strong{display:block;font-size:.77rem;line-height:1.2}
+.mobile-method-header{display:none}
+@media(min-width:1061px){
+ #actions .scroll{overflow:visible}
+ .matrix thead th{position:sticky;top:var(--matrix-top,74px);z-index:5;box-shadow:0 1px 0 var(--line)}
+}
+@media(max-width:1060px){
+ .mobile-method-header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;position:sticky;top:var(--matrix-top,64px);z-index:5;background:var(--navy);color:white;padding:4px;border-radius:6px}
+ .mobile-method-header .matrix-help{padding:3px 4px;min-height:32px;line-height:1.15;font-size:.65rem}
+ .mobile-method-header .help-icon{display:none}
+}
 .is-detail{--wrap:1760px}
 .scroll{overflow-x:auto;background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
 .matrix{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.82rem}
@@ -290,7 +301,7 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
  <footer class="footer"><div class="footer-inner"><span><b>SESÉ</b> · Plano de ação 5W2H</span><span>Uso interno</span></div></footer>
 </section>
 <section id="fieldPage" hidden aria-labelledby="fieldTitle">
- <div class="topbar"><div class="topbar-inner"><b>SESÉ · 5W2H</b><span id="fieldProject"></span></div></div>
+ <div class="topbar"><div class="topbar-inner"><b id="fieldMethod">SESÉ · 5W2H</b><span id="fieldProject"></span></div></div>
  <main class="field-main"><form id="fieldForm">
   <header class="field-heading"><p id="fieldAction"></p><h1 id="fieldTitle"></h1><p id="fieldHint"></p></header>
   <div id="fieldSlot"></div>
@@ -332,6 +343,8 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" defer></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" defer></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js" defer></script>
 <script>
 const $=id=>document.getElementById(id);
+const topbar=$('workspace').querySelector('.topbar');
+new ResizeObserver(()=>{if(topbar.offsetHeight)$('workspace').style.setProperty('--matrix-top',topbar.offsetHeight+'px')}).observe(topbar);
 const localMode=new URLSearchParams(location.search).get('modo')==='local';
 const draftName='ANÁLISE DE RECORRÊNCIA FÍSICA';
 const columnHelp={
@@ -421,11 +434,16 @@ function receive(list){
 }
 function helpButton(key,mobile=false){
  const [label,term,description]=columnHelp[key];
- const button=element('button',label);
+ const button=element('button');
+ const caption=element('span');
+ if(Object.hasOwn(columns,key)&&key!=='acao'){
+   caption.append(element('strong',term.replace(/\?$/,'')),document.createTextNode(label));
+ }else caption.textContent=label;
+ button.append(caption);
  button.type='button';
  button.className='matrix-help'+(mobile?' mobile-label':'');
  button.setAttribute('aria-haspopup','dialog');
- button.setAttribute('aria-label','Sobre a coluna '+label);
+ button.setAttribute('aria-label','Sobre a coluna '+label+(Object.hasOwn(columns,key)&&key!=='acao'?' · '+term:''));
  const icon=element('span','?');
  icon.className='help-icon';
  icon.setAttribute('aria-hidden','true');
@@ -535,6 +553,7 @@ function openFieldPage(plan,row,key){
  const input=schedule?field.querySelector('input'):field;
  const form=$('fieldForm'),save=$('fieldSave'),cancel=$('fieldCancel'),error=$('fieldError');
  const position=history.state?.position||{x:0,y:0};
+ $('fieldMethod').textContent=columnHelp[key][1].replace(/\?$/,'')+' · '+label;
  $('fieldTitle').textContent='Editar '+label;
  $('fieldAction').textContent=key==='acao'?'':row.acao||'';
  $('fieldProject').textContent=plan.name+(localMode?' · Rascunho local':'');
@@ -724,7 +743,11 @@ function render(){
      attach.append(placeholder);
    }
  }
- wrap.append(table);
+ const legend=element('div');
+ legend.className='mobile-method-header';
+ legend.setAttribute('role','group');legend.setAttribute('aria-label','Colunas do 5W2H');
+ for(const key of Object.keys(columns).filter(key=>key!=='acao'))legend.append(helpButton(key));
+ wrap.append(legend,table);
  $('actions').append(wrap);
 }
 function openEditor(){
