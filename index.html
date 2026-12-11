@@ -841,7 +841,10 @@ $('deleteForm').onsubmit=async e=>{
      if(!project||project.name!==target.name)throw Error('O projeto mudou ou já foi excluído. Feche esta janela e consulte a lista.');
      if(target.row){
        const index=project.rows.findIndex(row=>row.id===target.row.id);
-       if(index<0||JSON.stringify(project.rows[index])!==JSON.stringify(target.row))throw Error('A ação mudou. Feche esta janela e confira a linha.');
+       const latest=project.rows[index];
+       if(!latest||[...Object.keys(columns),'status'].some(key=>cellValue(latest,key)!==cellValue(target.row,key))||
+          latest.anexo!==target.row.anexo||latest.anexoNome!==target.row.anexoNome)
+         throw Error('A ação mudou. Feche esta janela e confira a linha.');
        const [removed]=project.rows.splice(index,1);
        record({event:'Ação excluída',planId:project.id,plan:project.name,action:removed.acao||'Ação sem título'});
        return data.projects;
