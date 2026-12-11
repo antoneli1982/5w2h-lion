@@ -161,6 +161,8 @@ progress::-moz-progress-bar{background:var(--brand)}
 .matrix th[data-column="acao"],.matrix th[data-column="status"]{width:13%}
 .matrix th[data-column="anexo"]{width:8%}
 .matrix td{background:var(--white);color:var(--text)}
+.matrix tbody tr:nth-child(even) td{background:#f3f7fc}
+.matrix tbody tr td{border-bottom:1px solid #cbd6e2}
 .matrix tbody tr:hover td{background:var(--brand-50)}
 .matrix tbody tr:last-child td{border-bottom:0}
 .matrix td:first-child{font-weight:700;color:var(--ink)}
@@ -301,7 +303,7 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
 #printReport{display:none}
 @media print{
  @page{size:A4 portrait;margin:13mm}
- html:has(#printReport h1),body:has(#printReport h1),#printReport,#printReport *{
+ html:has(#printReport h1),body:has(#printReport h1),#printReport{
    color-scheme:light;
    background:white!important;
    color:#171717!important;
@@ -314,8 +316,10 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
  #printReport h1{font-size:18pt;margin:2mm 0}
  #printReport h2{font-size:12pt;margin:0 0 1mm}
  #printReport p{margin:0 0 3mm}
- #printReport article{break-inside:avoid;border-top:0.7pt solid #acacac;padding:3mm 0}
- #printReport dl{margin:0;display:grid;grid-template-columns:41mm 1fr;gap:1.2mm 3mm}
+ #printReport article{break-inside:avoid;border-top:1pt solid #b7c6d6;padding:3mm;margin-bottom:2mm}
+ #printReport article:nth-of-type(even){background:#f3f7fc;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #printReport dt,#printReport dd{border-top:.5pt solid #d4dee8;padding-top:1mm}
+ #printReport dl{margin:0;display:grid;grid-template-columns:41mm 1fr;column-gap:0;row-gap:1mm}
  #printReport dt{font-weight:bold}#printReport dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 }
 </style></head><body>
