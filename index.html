@@ -262,6 +262,8 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .project-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #removeProject,#removeProject:hover{background:#fff;color:#98212c;border:1px solid #e7bbc0}
+.insert-row{display:block;background:transparent;color:var(--brand-700);border:0;padding:6px 0;min-height:32px;font-size:.75rem;letter-spacing:normal;text-transform:none;white-space:normal;text-align:left}
+.insert-row:hover,.insert-row:focus-visible{background:var(--brand-50);color:var(--brand-700)}
 .remove-row{display:block;background:transparent;color:#923140;border:0;padding:.4rem 0;margin-top:.3rem;text-transform:none;font-size:.78rem}.remove-row:hover{background:transparent;color:#6b1926;text-decoration:underline}
 #confirmDelete{background:#ab2433;color:white}#deletePrompt{overflow-wrap:anywhere}#deleteDate{max-width:15rem;display:block;margin-top:8px}
 #openImport,#videoLink{border-color:#7fb0ff;color:#fff}
@@ -752,6 +754,14 @@ function render(){
      }
      slot.append(content);
      if(key==='acao'&&p.vwPlan){
+       for(const position of ['acima','abaixo']){
+         const label='Inserir linha '+position;
+         const insert=element('button',label);
+         insert.type='button';insert.className='insert-row';
+         insert.setAttribute('aria-label',label+' de '+numberedAction(row,index));
+         insert.onclick=()=>openEditor({planId:p.id,rowId:row.id,position});
+         slot.append(insert);
+       }
        const remove=element('button','Excluir ação');
        remove.type='button';remove.className='remove-row';
        remove.setAttribute('aria-label','Excluir ação · '+numberedAction(row,index));
@@ -779,12 +789,14 @@ function render(){
  wrap.append(legend,table);
  $('actions').append(wrap);
 }
-function openEditor(){
+let insertionTarget=null;
+function openEditor(target=null){
  if(keepEditing())return;
  const plan=projects.find(p=>p.id===selected);
  $('fields').replaceChildren();
  $('error').textContent='';
- $('editTitle').textContent=plan?'Nova ação':'Novo projeto';
+ insertionTarget=target;
+ $('editTitle').textContent=target?'Inserir linha '+target.position:(plan?'Nova ação':'Novo projeto');
  for(const [key,label] of Object.entries(plan?columns:{name:'Nome do projeto'})){
    if(key==='when'){
      $('fields').append(scheduleFields({start:'',end:'',previous:''},true));
@@ -806,7 +818,8 @@ function openEditor(){
 }
 $('editForm').onsubmit=async e=>{
  e.preventDefault();if(pending)return;const values=Object.fromEntries(new FormData(e.target));for(const k in values)values[k]=values[k].trim();
- const pid=selected;if(pid==null&&!values.name){ $('error').textContent='Preencha o nome.';return }
+ const target=insertionTarget;
+ const pid=target?target.planId:selected;if(pid==null&&!values.name){ $('error').textContent='Preencha o nome.';return }
  if(pid!=null&&!validSchedule(values.whenStart,values.whenEnd)){
    $('error').textContent='A data de fim deve ser igual ou posterior à data de início.';
    e.target.elements.whenEnd.focus();
@@ -828,7 +841,13 @@ $('editForm').onsubmit=async e=>{
      const rid=Math.max(Date.now(),data.nextRowId||1,...plan.rows.map(r=>(Number(r.id)||0)+1));
      data.nextRowId=rid+1;
      const row={id:rid,...values,status:Number(values.status)};
-     plan.rows.push(row);
+     let insertAt=plan.rows.length;
+     if(target){
+       const anchor=plan.rows.findIndex(item=>item.id===target.rowId);
+       if(anchor<0)throw Error('A linha de referência foi excluída. Feche esta janela e escolha outra linha.');
+       insertAt=target.position==='acima'?anchor:anchor+1;
+     }
+     plan.rows.splice(insertAt,0,row);
      record({event:'Ação criada',planId:pid,plan:plan.name,action:values.acao||'Ação sem título'},row);
      return {id:pid,projects:data.projects};
    });
