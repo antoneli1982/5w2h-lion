@@ -288,13 +288,20 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
 #printReport{display:none}
 @media print{
  @page{size:A4 portrait;margin:13mm}
- body:has(#printReport article),body:has(#printReport h1){background:#fff}
+ html:has(#printReport h1),body:has(#printReport h1),#printReport,#printReport *{
+   color-scheme:light;
+   background:white!important;
+   color:#171717!important;
+   -webkit-text-fill-color:currentColor;
+   box-shadow:none!important;
+   text-shadow:none!important;
+ }
  body:has(#printReport h1)>*:not(#printReport){display:none!important}
  #printReport:has(h1){display:block;font:10pt/1.35 Arial,sans-serif;color:#142c46}
  #printReport h1{font-size:18pt;margin:2mm 0}
  #printReport h2{font-size:12pt;margin:0 0 1mm}
  #printReport p{margin:0 0 3mm}
- #printReport article{break-inside:avoid;border-top:1pt solid #1764ab;padding:3mm 0}
+ #printReport article{break-inside:avoid;border-top:0.7pt solid #acacac;padding:3mm 0}
  #printReport dl{margin:0;display:grid;grid-template-columns:41mm 1fr;gap:1.2mm 3mm}
  #printReport dt{font-weight:bold}#printReport dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 }
