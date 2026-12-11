@@ -235,6 +235,9 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
 .dlg-head{padding:24px 28px 20px;border-top:3px solid var(--brand);border-bottom:1px solid var(--line)}
 #editTitle{margin-top:8px;font-size:1.35rem;font-weight:800}
 .dlg-body{padding:22px 28px;overflow:auto}
+.action-hint{display:block;color:var(--muted);font-size:.79rem;line-height:1.4;font-weight:400;letter-spacing:normal;text-transform:none}
+.action-hint span{display:block;color:var(--ink)}
+.schedule-fields .action-hint{grid-column:1/-1}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 18px}
 #fields label:first-child{grid-column:1/-1}
 #fields label:not(:first-child) textarea{min-height:64px}
@@ -519,7 +522,7 @@ function scheduleText(row){
 function scheduleFields(schedule,showLegend=false){
  const group=element('fieldset');
  group.className='schedule-fields';
- if(showLegend)group.append(element('legend','Quando?'));
+ if(showLegend)group.append(element('legend','Quando? · When?'));
  for(const [name,label,value] of [['whenStart','Data de início',schedule.start],['whenEnd','Data de fim',schedule.end]]){
    const field=element('label',label), input=element('input');
    input.type='date';
@@ -1092,6 +1095,25 @@ function render(){
  wrap.append(legend,table);
  $('actions').append(wrap);
 }
+const actionExamples={
+ acao:'Reposição de etiquetas',
+ what:'Substituir as 10 etiquetas ilegíveis.',
+ why:'Evitar a separação de peças no endereço errado.',
+ where:'Depósito 2800, ala 03.',
+ when:'Início em 14/12/2026 e fim em 16/12/2026.',
+ who:'Líder do estoque do 1º turno.',
+ how:'Conferir o endereço no sistema, imprimir e fixar a etiqueta.',
+ howMuch:'R$ 20,00 pelas 10 etiquetas.',
+ status:'50% (em andamento): 5 das 10 etiquetas já foram trocadas.'
+};
+function addActionHint(container,key,control){
+ const hint=element('span',columnHelp[key][2]);
+ hint.className='action-hint';
+ hint.id='action-hint-'+key;
+ hint.append(element('span','Ex.: '+actionExamples[key]));
+ control.setAttribute('aria-describedby',hint.id);
+ container.append(hint);
+}
 let insertionTarget=null;
 function openEditor(target=null){
  if(keepEditing())return;
@@ -1102,19 +1124,25 @@ function openEditor(target=null){
  $('editTitle').textContent=target?'Inserir linha '+target.position:(plan?'Nova ação':'Novo projeto');
  for(const [key,label] of Object.entries(plan?columns:{name:'Nome do projeto'})){
    if(key==='when'){
-     $('fields').append(scheduleFields({start:'',end:'',previous:''},true));
+     const dates=scheduleFields({start:'',end:'',previous:''},true);
+     addActionHint(dates,key,dates);
+     $('fields').append(dates);
      continue;
    }
-   const field=element('label',label), input=element(plan?'textarea':'input');
+   const field=element('label',plan?label+' · '+columnHelp[key][1]:label), input=element(plan?'textarea':'input');
    input.name=key;
    input.required=key==='name';
+   if(plan)input.setAttribute('aria-label',label);
    field.append(input);
+   if(plan)addActionHint(field,key,input);
    $('fields').append(field);
  }
  if(plan){
    const field=element('label','Status'), select=statusSelect(0);
    select.name='status';
+   select.setAttribute('aria-label','Status');
    field.append(select);
+   addActionHint(field,'status',select);
    $('fields').append(field);
  }
  $('editor').showModal()
