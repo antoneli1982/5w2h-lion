@@ -1541,10 +1541,13 @@ $('exportExcel').onclick=()=>{
  XLSX.utils.book_append_sheet(book,sheet,'5W2H');
  XLSX.writeFile(book,plan.name.replace(/[^\p{L}\p{N} _-]/gu,'_')+'.xlsx',{compression:true});
 };
+const pageTitle=document.title;
 function preparePrint(){
  const plan=projects.find(p=>p.id===selected);
  const root=$('printReport');root.replaceChildren();
  if(!plan||!$('fieldPage').hidden||$('workspace').hidden)return;
+ const cardName=plan.name.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim();
+ document.title='5W2H SESÉ - '+cardName;
  root.append(document.querySelector('#workspace .plan-brand').cloneNode(true),element('h1',plan.name));
  const rows=exportRows(plan);
  root.append(element('p',rows.length+' ações · '+new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo'}).format(new Date())));
@@ -1557,7 +1560,10 @@ function preparePrint(){
 }
 $('printPdf').onclick=()=>{preparePrint();window.print()};
 window.addEventListener('beforeprint',preparePrint);
-window.addEventListener('afterprint',()=>$('printReport').replaceChildren());
+window.addEventListener('afterprint',()=>{
+ document.title=pageTitle;
+ $('printReport').replaceChildren();
+});
 $('exportLocal').onclick=()=>{
  const project=projects.find(p=>p.id===selected);if(!localMode||!project)return;
  const records=[['Projeto',...Object.values(columns),'Status','Data de início','Data de fim'],...project.rows.map((row,index)=>{
