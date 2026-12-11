@@ -541,7 +541,290 @@ function actionTitle(row){
 function numberedAction(row,index){
  return String(index+1).padStart(2,'0')+'. '+(actionTitle(row)||'Ação sem título');
 }
+const revisedMethods=new Map([
+ [
+  "Listar RDL, NC e RK com idade, responsável, prazo e situação. Revisar os casos críticos com a VW.",
+  "Listar pendências por prazo e responsável. Revisar críticas com a VW."
+ ],
+ [
+  "Aplicar 5 Porquês ou Ishikawa nos casos prioritários, verificar a causa com evidência e treinar os responsáveis pelo fechamento.",
+  "Aplicar 5 Porquês ou Ishikawa, comprovar a causa e treinar a equipe."
+ ],
+ [
+  "Medir % de casos fechados com causa registrada, reincidência por tipo e prazo médio. Revisar ações sem evidência de eficácia.",
+  "Medir causas registradas, reincidências e prazo médio. Rever ações sem eficácia comprovada."
+ ],
+ [
+  "Comparar escala e presença real. Registrar remanejamentos, cobertura de pausas e atividades descobertas. Comunicar lacunas à VW.",
+  "Conferir escala, presença e cobertura de pausas. Avisar a VW sobre lacunas."
+ ],
+ [
+  "Consolidar volume, tempos observados, ausências e cobertura de refeições e férias. Abrir plano de contratação com prazo por vaga aprovada.",
+  "Dimensionar a equipe por volume, tempos e ausências. Definir prazo por vaga."
+ ],
+ [
+  "Registrar quadro previsto x real e atividades não cumpridas por falta de pessoal, por turno. Revisar mensalmente com a VW.",
+  "Comparar quadro previsto e real por turno. Revisar faltas de cobertura com a VW."
+ ],
+ [
+  "Levantar as posições e materiais afetados. Conferir o código no sistema, repor a etiqueta e registrar evidência com foto e localização.",
+  "Conferir o código, repor a etiqueta e fotografar o endereço."
+ ],
+ [
+  "Definir foto-padrão de OT/HU, ponto de impressão e estoque mínimo. Testar etiqueta reforçada nos níveis 1 e 2.",
+  "Padronizar OT/HU, impressão e estoque mínimo. Testar etiqueta reforçada nos níveis 1 e 2."
+ ],
+ [
+  "Rodar checklist semanal de posição, OT e HU. Medir % de posições conformes e nº de etiquetas avariadas por ronda.",
+  "Conferir posição, OT e HU. Contar avarias e medir conformidade."
+ ],
+ [
+  "Contar por item, HU e endereço. Registrar divergência, comprovar o movimento e ajustar pelo fluxo autorizado. Revisar baixas antecipadas na L2.",
+  "Contar por item, HU e endereço. Comprovar ajustes e revisar baixas antecipadas na L2."
+ ],
+ [
+  "Montar Pareto semanal por item e tipo de erro. Conferir leitura da HU na guarda e definir ação para as baixas antecipadas na transição.",
+  "Montar Pareto de erros, conferir HU na guarda e tratar baixas antecipadas."
+ ],
+ [
+  "Medir acuracidade, baixas empurradas/mês e HU não encontradas. Revisar as reincidências por área com evidência de contagem.",
+  "Medir acuracidade, baixas empurradas e HUs ausentes. Recontar reincidências."
+ ],
+ [
+  "Na contenção, conferir 100% das embalagens. Separar volumes com peças ou etiqueta antiga e registrar a ocorrência por carga.",
+  "Inspecionar 100% das embalagens. Segregar volumes com peças ou etiquetas antigas e registrar por carga."
+ ],
+ [
+  "Definir ponto fixo de inspeção, responsável pela retirada de etiqueta e registro de liberação. Identificar cargas de descarte e confirmar o recebimento no destino.",
+  "Fixar ponto de inspeção, remover etiquetas e registrar a liberação. Confirmar descartes no destino."
+ ],
+ [
+  "Auditar diariamente por amostragem após a validação da contenção. Medir casos com peças devolvidas e ajustes de saldo relacionados.",
+  "Após validar a contenção, auditar amostras e contar devoluções e ajustes de saldo."
+ ],
+ [
+  "Sinalizar e encaminhar os apontamentos críticos à equipe habilitada. Abrir OS com localização, evidência e responsável. Liberar conforme procedimento da planta.",
+  "Sinalizar o risco e abrir OS para a equipe habilitada. Liberar conforme procedimento da planta."
+ ],
+ [
+  "Ligar cada apontamento à sua OS, programar preventivas por criticidade e levantar estoque mínimo de peças críticas.",
+  "Vincular desvios às OS. Priorizar preventivas e definir estoque mínimo de peças críticas."
+ ],
+ [
+  "Medir % de preventivas realizadas, checklist em aberto e equipamentos parados. Revisar o cronograma mensalmente.",
+  "Conferir preventivas, checklists pendentes e equipamentos parados. Revisar o cronograma."
+ ],
+ [
+  "Registrar entrada, saída, saldo e reprocessamento por turno. Informar faltas à VW e encaminhar o tambor sem identificação ao responsável da planta.",
+  "Registrar fluxo e saldo por turno. Avisar a VW das faltas e encaminhar tambor sem identificação ao responsável."
+ ],
+ [
+  "Medir programado x lavado e capacidade por ciclo. Validar parâmetros de lavagem e secagem, fluxo de reprocesso, limpeza da lavadora e identificação aplicável.",
+  "Comparar demanda e capacidade por ciclo. Validar lavagem, secagem, reprocesso, limpeza e identificação."
+ ],
+ [
+  "Acompanhar % lavado/programado, cestos faltantes e reclamações de sujeira ou umidade. Abrir tratativa para desvios.",
+  "Comparar lavado e programado. Tratar faltas de cestos, sujeira e umidade."
+ ],
+ [
+  "Demarcar os pontos, separar embalagens por fornecedor e registrar fotos antes e depois. Checar a entrega por área.",
+  "Demarcar pontos, separar por fornecedor e fotografar antes e depois. Conferir por área."
+ ],
+ [
+  "Definir roteiro com foto-padrão e kit por área. Reservar checagem de cinco minutos no fechamento do turno.",
+  "Usar foto-padrão e kit por área. Conferir por 5 minutos ao fim do turno."
+ ],
+ [
+  "Realizar ronda semanal cruzada, medir nota 5S e contar os pontos fora do padrão. Atribuir ação e prazo a cada reincidência.",
+  "Fazer ronda cruzada, pontuar o 5S e definir ação e prazo para reincidências."
+ ],
+ [
+  "Registrar hora de chegada e de guarda por carga ou HU. Destacar itens próximos de 2 h e informar os casos vencidos e o motivo.",
+  "Cronometrar chegada e guarda por carga ou HU. Alertar antes de 2 h e registrar atrasos."
+ ],
+ [
+  "Medir entradas por faixa horária, comparar com a capacidade e testar reforço no pico. Registrar tempo de descarga e spot checks previstos e feitos.",
+  "Comparar entradas e capacidade por horário. Testar reforço no pico e conferir descargas e inspeções."
+ ],
+ [
+  "Acompanhar % de guardas em até 2 h, tempo médio e causas semanais dos atrasos. Manter evidência por turno.",
+  "Medir guardas em até 2 h e tempo médio. Registrar causas de atraso por turno."
+ ],
+ [
+  "Listar lacunas, registrar fonte, período, responsável e meta de cada indicador. Publicar os números disponíveis e marcar lacunas de dados.",
+  "Registrar fonte, período, responsável e meta. Publicar indicadores e sinalizar dados faltantes."
+ ],
+ [
+  "Demonstrar leitura dos indicadores com casos reais. Para cada desvio, abrir ação com dado observado, análise, dono, prazo e verificação.",
+  "Usar casos reais. Registrar desvio, causa, responsável, prazo e verificação."
+ ],
+ [
+  "Medir % de quadros atualizados e de desvios com plano. Entrevistar operadores por amostragem sobre meta e ação do turno.",
+  "Conferir quadros e planos de ação. Perguntar a operadores a meta e a ação do turno."
+ ],
+ [
+  "Levantar os registros do posto e os apontamentos da auditoria. Encaminhar casos para avaliação de RH e SESMT e registrar a cobertura autorizada.",
+  "Conferir registros do posto com RH e SESMT. Registrar a cobertura autorizada."
+ ],
+ [
+  "Atualizar matriz por função, usar resumo visual e aplicar teste prático, incluindo poka-yoke e contingência do sequenciamento.",
+  "Atualizar matriz por função e testar na prática o poka-yoke e a contingência."
+ ],
+ [
+  "Medir % treinados e avaliados, acertos práticos e pendências por posto. Programar reforço onde a amostra falhar.",
+  "Conferir treinados, resultados práticos e pendências por posto. Reforçar onde houver falha."
+ ],
+ [
+  "Conferir lote, validade quando aplicável, data de entrada e OT. Sinalizar divergências e corrigir pela sequência validada no local.",
+  "Conferir lote, validade aplicável, entrada e OT. Corrigir pela sequência validada."
+ ],
+ [
+  "Testar alerta ou trava em piloto, definir endereços por lote onde aplicável e registrar as exceções autorizadas e seus motivos.",
+  "Testar alerta ou trava, separar lotes por endereço e justificar exceções autorizadas."
+ ],
+ [
+  "Contar ruas afetadas, OTs com quebra e reincidência por rua. Abrir ação para cada causa confirmada.",
+  "Contar quebras por rua e OT. Abrir ação para cada causa confirmada."
+ ],
+ [
+  "Fazer dupla conferência de posição, item, OT e sequência para itens críticos. Registrar divergências antes de liberar o carrinho.",
+  "Conferir em dupla posição, item, OT e sequência. Registrar desvios antes da liberação."
+ ],
+ [
+  "Padronizar conferência na origem e checklist dos carrinhos. Treinar a contingência e registrar cada parada com duração, motivo e evidência.",
+  "Conferir carrinhos na origem, treinar contingência e registrar duração, causa e evidência das paradas."
+ ],
+ [
+  "Medir nº e minutos de parada por causa e IFP atribuídos ao provedor. Revisar semanalmente a principal causa confirmada.",
+  "Medir paradas, minutos e IFP do provedor por causa. Revisar a principal causa."
+ ],
+ [
+  "Registrar por rebocador os horários e pontos programados e realizados, o atraso e o motivo. Escalonar risco de falta para o líder do turno.",
+  "Comparar rota e horários por rebocador. Avisar o líder se houver risco de falta."
+ ],
+ [
+  "Medir tempo de percurso, atendimento e espera por faixa. Testar sequência revisada na L2 e avaliar viabilidade de rastreamento com TI.",
+  "Cronometrar percurso, atendimento e espera. Testar sequência na L2 e avaliar rastreamento com TI."
+ ],
+ [
+  "Medir % de rotas no prazo e paradas por falta de abastecimento. Revisar rotas com atrasos recorrentes.",
+  "Medir pontualidade e paradas por falta. Revisar rotas com atrasos repetidos."
+ ],
+ [
+  "Comparar carta em uso com equipe e qualificações atuais. Retirar cópias antigas e registrar postos sem substituto qualificado.",
+  "Conferir carta e qualificações. Recolher cópias antigas e apontar postos sem substituto."
+ ],
+ [
+  "Definir responsável, data da versão e substituto por posto. Se faltar cobertura, registrar ação de qualificação e prazo proposto.",
+  "Registrar versão, responsável e substituto por posto. Definir prazo para qualificar a cobertura."
+ ],
+ [
+  "Medir % de áreas com carta atualizada e substituto indicado. Levar casos sem cobertura à coordenação.",
+  "Conferir cartas e substitutos por área. Levar lacunas à coordenação."
+ ],
+ [
+  "Registrar veículo, NF, janela, chegada, situação e responsável. Conferir NFs físicas e digitais no fechamento do turno.",
+  "Registrar veículo, NF, janela, chegada, situação e responsável. Conciliar NFs no fim do turno."
+ ],
+ [
+  "Definir fluxo de reagendamento e escalonamento. Avaliar com TI a integração ao Moniloc e documentar o resultado do teste.",
+  "Padronizar reagendamento e escalonamento. Testar integração ao Moniloc com TI."
+ ],
+ [
+  "Medir % de NFs registradas eletronicamente e nº de pendências abertas. Cruzar amostra de NFs com o registro toda semana.",
+  "Medir registro eletrônico e pendências. Conferir amostra de NFs toda semana."
+ ],
+ [
+  "Contar por item, HU e endereço. Comparar com o sistema e registrar pendências de lançamento ou destinação.",
+  "Contar por item, HU e endereço. Conciliar com o sistema e apontar pendências."
+ ],
+ [
+  "Acordar o limite de dias sem movimento, lançar o material autorizado e registrar a decisão para cada item. Encaminhar descarte somente pelo fluxo aprovado.",
+  "Definir limite sem movimento e registrar a decisão por item. Lançar ou descartar conforme autorização."
+ ],
+ [
+  "Medir % de itens lançados e nº acima do limite acordado. Revisar pendências mensalmente e guardar a evidência.",
+  "Medir itens lançados e acima do limite. Registrar a revisão mensal."
+ ],
+ [
+  "Ponto de impressão e reposição de etiquetas por depósito, ronda semanal e etiqueta resistente a impacto nos 3 primeiros níveis. Evidência: Q2/26: evolução no quesito, mas muitas inconsistências de identificação no depósito 2800 (Ala 03), muitas etiquetas avariadas entre o 1º e o 2º nível dos porta-paletes e etiquetas de circuito regulador avariadas nas prateleiras das duas linhas.",
+  "Imprimir e repor etiquetas por depósito. Usar etiquetas resistentes nos três primeiros níveis."
+ ],
+ [
+  "Plano de limpeza com responsável e frequência por área; check de 5 min no fim do turno; kit de limpeza em cada área. Evidência: Q2/26: porta-paletes do 1º nível com sujidade excessiva (SAF EA211.2), prateleiras e caixas sujas na linha, carrinhos de chicote, embreagem e turbina e embalagens de volante sujos, racks de motores sujos e molhados para a linha, muita sujidade no vasilhame e no transbordo.",
+  "Definir responsável, frequência e kit por área. Conferir por 5 minutos no fim do turno."
+ ],
+ [
+  "Endereço fixo e demarcado para racks, dollys e vazios; foto-padrão 5S por área; ronda de organização por turno. Evidência: Q2/26: racks da rua EXP13 na EXP14 e racks faltando nas ruas EXP12, EXP14 e MOTOR30; racks vazios e com motores nos corredores; embalagens vazias em ruas de peças no transbordo; embalagens no chão no vasilhame.",
+  "Demarcar endereços, fixar foto-padrão e conferir a cada turno."
+ ],
+ [
+  "Padrão único de posição da etiqueta OT/HU (foto-padrão no ponto) e auditoria diária na linha. Evidência: Q2/26: material sem HU no depósito de cabeçote e blocos EA111; materiais nas duas linhas sem OT/HU; silicone sem OT na linha 1; OT/HU atual e antiga juntas nos racks de virabrequim da linha 2; volante sem OT no sequenciamento.",
+  "Fixar foto-padrão da OT/HU no posto e conferir diariamente."
+ ],
+ [
+  "Lista única de reparos com chamado de manutenção predial, prazo e responsável; retirar de imediato as peças sob as goteiras. Evidência: Q2/26: peças armazenadas no depósito EA211.2 sob goteiras de válvula do sistema de combate a incêndio; paredes e telhados laterais danificados.",
+  "Retirar peças sob goteiras e abrir chamado com prazo e responsável."
+ ],
+ [
+  "Demarcar boxes de pulmão com placa e limite de ocupação; alerta visual quando a marquise for usada. Evidência: Q2/26: mesma situação da avaliação anterior, área alternativa sem demarcação e sem identificação.",
+  "Demarcar boxes, indicar lotação e sinalizar o uso da marquise."
+ ],
+ [
+  "Ponto de remoção e conferência de etiquetas antes da expedição, com checagem visual e registro. Evidência: Q2/26: embalagens com resíduos de etiquetas na separação e expedidas assim; fornecedores recebendo peças na devolução de vazias; embalagens sujas e molhadas no transbordo e abastecidas na linha.",
+  "Remover etiquetas, conferir e registrar a liberação antes da expedição."
+ ],
+ [
+  "Cronograma de limpeza predial (alturas e teias mensal, salas semanal) e fechamento da porta de acesso de veículos. Evidência: Q2/26: depósitos com muitas teias de aranha; porta de acesso de veículos aberta trazendo sujeira à expedição de motores; parede do sequenciamento de chicote (EA211.2) a pintar; grade de escoamento de óleo da sucata a limpar.",
+  "Limpar alturas e teias mensalmente e salas semanalmente. Fechar a porta de veículos."
+ ],
+ [
+  "Revisão mensal do quadro de time com data e rubrica visível; ajudas visuais expostas no ponto de uso; recolher versões obsoletas. Evidência: Q2/26: documentações antigas da VW expostas na área da lavadora de KLT; book de liberação de embalagens do transbordo a atualizar.",
+  "Datar e rubricar a revisão mensal. Expor a versão vigente no posto e recolher as antigas."
+ ],
+ [
+  "Kit de placas fixas por área (quarentena, pendência, provisória, bloqueado) com suporte reforçado; cartão vermelho obrigatório em rack bloqueado. Evidência: Q2/26: racks da rua MOTOR30 sem identificação de bloqueados e sem cartão vermelho da qualidade; expedição do vasilhame sem identificação; faltam identificações de áreas logísticas e depósitos.",
+  "Fixar placas por área e cartão vermelho nos racks bloqueados."
+ ],
+ [
+  "Atualizar layouts em planta e fixar versão plastificada na entrada de cada área. Evidência: Q2/26: expedição de motores com layout desatualizado; vasilhame com mais ruas que o documento e separação com layout em alteração desde 01/04/26; transbordo em atualização; lavagem de racks/paletes sem layout.",
+  "Atualizar a planta e fixar cópia plastificada na entrada."
+ ],
+ [
+  "Bloquear e sinalizar posição com avaria no mesmo dia; mural de pendências do checklist com prazo e responsável. Evidência: Q2/26: grades de proteção avariadas com risco de queda de peças, checklist faltante, proteções de porta-paletes tortas.",
+  "Bloquear e sinalizar a posição no dia. Registrar responsável e prazo no mural."
+ ],
+ [
+  "Barreiras físicas nas bancadas, book de empilhamento visual no ponto e dispositivo adequado de fitamento/arqueamento. Evidência: Q2/26: cabo de vassoura usado como apoio no arqueamento de embalagens do vasilhame; risco de queda de peças pelas grades de proteção avariadas.",
+  "Instalar barreiras, expor o padrão de empilhamento e usar arqueador adequado."
+ ],
+ [
+  "Plano de reparo e pintura com prioridade para carrinhos de sequenciamento e rebocadores; cumprir a preventiva já planejada. Evidência: Q2/26: rebocadores, prateleiras e carrinhos dolly com avarias; carrinhos e dispositivos só com manutenção corretiva; pintura de paletes de usinados e conservação das prateleiras ainda insuficientes.",
+  "Priorizar reparo e pintura de carrinhos e rebocadores. Cumprir a preventiva."
+ ],
+ [
+  "Áreas demarcadas e identificadas para suja, limpa, avariada e de terceiros. Evidência: Q2/26: embalagens de fornecedores misturadas no vasilhame; uso de embalagens de fornecedores no transbordo; área de quebradas sem controle.",
+  "Demarcar áreas para embalagens sujas, limpas, avariadas e de terceiros."
+ ],
+ [
+  "Cronograma de repintura por área; padrão de cores e largura de faixa. Evidência: Q2/26: área alternativa do recebimento continua sem demarcação (docas avaliadas como demarcadas).",
+  "Programar repintura por área e padronizar cor e largura das faixas."
+ ],
+ [
+  "Estação de carga e guarda de coletores e tablets; etiqueta de calibração visível. Evidência: Q1/26 e Q2/26 sem apontamento. Em Q3/25, apenas 15 de 30 pagers em uso e balança sem certificado.",
+  "Instalar estação de carga e guarda. Manter a etiqueta de calibração visível."
+ ],
+ [
+  "Identificar o tambor de resíduos da lavagem conforme a classificação do produto. Usar armário identificado para químicos e reservar local próprio para pertences. Na Q2/26, o tambor continuava sem identificação toxicológica.",
+  "Identificar o tambor pela classificação do resíduo. Separar químicos e pertences em locais próprios."
+ ],
+ [
+  "Registrar o esvaziamento e a limpeza da bandeja. Definir o layout e sinalizar a área de espera. Na Q1/26 havia líquido e detritos na bandeja. Na Q2/26 a área continuava sem layout definido.",
+  "Registrar limpeza e esvaziamento da bandeja. Demarcar a espera conforme o layout."
+ ]
+]);
 function cellValue(row,key){
+ if(key==='how')return revisedMethods.get(row.how)??row.how??'';
  if(key==='when')return scheduleText(row);
 
  if(key==='status')return Number(row.status||0);
@@ -1024,7 +1307,7 @@ function parseImport(raw){
      for(const key of Object.keys(columns)){
        const value=action[key]??'';
        if(typeof value!=='string'||value.length>1000)throw Error('Valor inválido em '+columns[key]+' no plano '+(index+1)+'.');
-       row[key]=value.trim();
+       row[key]=key==='how'?(revisedMethods.get(value.trim())??value.trim()):value.trim();
      }
      return row;
    });
@@ -1279,7 +1562,7 @@ $('exportLocal').onclick=()=>{
  const project=projects.find(p=>p.id===selected);if(!localMode||!project)return;
  const records=[['Projeto',...Object.values(columns),'Status','Data de início','Data de fim'],...project.rows.map((row,index)=>{
    const schedule=readSchedule(row);
-   return [project.name,...Object.keys(columns).map(key=>key==='acao'?numberedAction(row,index):key==='when'?schedule.previous:row[key]),
+   return [project.name,...Object.keys(columns).map(key=>key==='acao'?numberedAction(row,index):key==='when'?schedule.previous:cellValue(row,key)),
      statuses[row.status]||'',formatDate(schedule.start),formatDate(schedule.end)];
  })];
  function csvCell(value){let v=String(value??'');if(/^[\s]*[=@+\-]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}
