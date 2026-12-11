@@ -501,6 +501,13 @@ function scheduleFields(schedule,showLegend=false){
 function validSchedule(start,end){
  return !start||!end||start<=end;
 }
+function actionTitle(row){
+ const title=String(row.acao||'');
+ return row.importKey||/^\d{2}\.\s/.test(title)?title.replace(/^\d+\.\s+/, ''):title;
+}
+function numberedAction(row,index){
+ return String(index+1).padStart(2,'0')+'. '+(actionTitle(row)||'Ação sem título');
+}
 function cellValue(row,key){
  if(key==='when')return scheduleText(row);
 
@@ -555,11 +562,11 @@ function openFieldPage(plan,row,key){
  const position=history.state?.position||{x:0,y:0};
  $('fieldMethod').textContent=columnHelp[key][1].replace(/\?$/,'')+' · '+label;
  $('fieldTitle').textContent='Editar '+label;
- $('fieldAction').textContent=key==='acao'?'':row.acao||'';
+ $('fieldAction').textContent=numberedAction(row,plan.rows.indexOf(row));
  $('fieldProject').textContent=plan.name+(localMode?' · Rascunho local':'');
  $('fieldHint').textContent=description;error.textContent='';
  if(!schedule){
-   input.value=original;
+   input.value=key==='acao'?actionTitle(row):original;
    input.required=false;
    input.setAttribute('aria-label',label);
  }
@@ -594,7 +601,7 @@ function openFieldPage(plan,row,key){
      form.elements.whenEnd.focus();
      return;
    }
-   const unchanged=schedule?changes.whenStart===schedule.start&&changes.whenEnd===schedule.end:value===original;
+   const unchanged=schedule?changes.whenStart===schedule.start&&changes.whenEnd===schedule.end:value===(key==='acao'?actionTitle(row):original);
    if(unchanged){leave();return}
    if(!localMode&&!ref){error.textContent='Aguarde a conexão com o Firebase para salvar.';return}
    pending=true;error.textContent='';
@@ -694,13 +701,13 @@ function render(){
  }
  const body=table.createTBody();
  body.setAttribute('role','rowgroup');
- for(const row of rows){
+ for(const [index,row] of rows.entries()){
    const tr=body.insertRow();
    tr.setAttribute('role','row');
    if(row.struck)tr.className='struck';
    for(const key of [...Object.keys(columns),'status']){
      const cell=columnCell(tr,key);
-     const value=cellValue(row,key);
+     const value=key==='acao'?numberedAction(row,index):cellValue(row,key);
      const slot=element('div');
      const content=element(p.vwPlan?'button':'span');
      if(p.vwPlan){
@@ -725,7 +732,7 @@ function render(){
      if(key==='acao'&&p.vwPlan){
        const remove=element('button','Excluir ação');
        remove.type='button';remove.className='remove-row';
-       remove.setAttribute('aria-label','Excluir ação · '+(row.acao||'Ação sem título'));
+       remove.setAttribute('aria-label','Excluir ação · '+numberedAction(row,index));
        remove.onclick=()=>openDelete(p,row);
        slot.append(remove);
      }
@@ -822,7 +829,7 @@ function openDelete(project,row=null){
  deleteTarget={id:project.id,name:project.name,row};
  const title=row?'Excluir ação':'Excluir projeto';
  $('deleteTitle').textContent=title;$('confirmDelete').textContent=title;
- $('deletePrompt').textContent=row?'Excluir “'+(row.acao||'Ação sem título')+'” de “'+project.name+'”?':'Ao excluir “'+project.name+'”, o projeto e suas ações sairão da lista.';
+ $('deletePrompt').textContent=row?'Excluir “'+numberedAction(row,project.rows.indexOf(row))+'” de “'+project.name+'”?':'Ao excluir “'+project.name+'”, o projeto e suas ações sairão da lista.';
  $('deleteForm').reset();$('deleteError').textContent='';$('deleteDialog').showModal();$('deleteDate').focus();
 }
 $('cancelDelete').onclick=()=>$('deleteDialog').close();
@@ -1180,9 +1187,9 @@ $('importForm').onsubmit=async event=>{
 };
 $('exportLocal').onclick=()=>{
  const project=projects.find(p=>p.id===selected);if(!localMode||!project)return;
- const records=[['Projeto',...Object.values(columns),'Status','Data de início','Data de fim'],...project.rows.map(row=>{
+ const records=[['Projeto',...Object.values(columns),'Status','Data de início','Data de fim'],...project.rows.map((row,index)=>{
    const schedule=readSchedule(row);
-   return [project.name,...Object.keys(columns).map(key=>key==='when'?schedule.previous:row[key]),
+   return [project.name,...Object.keys(columns).map(key=>key==='acao'?numberedAction(row,index):key==='when'?schedule.previous:row[key]),
      statuses[row.status]||'',formatDate(schedule.start),formatDate(schedule.end)];
  })];
  function csvCell(value){let v=String(value??'');if(/^[\s]*[=@+\-]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}
