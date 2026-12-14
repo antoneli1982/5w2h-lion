@@ -326,46 +326,88 @@ dialog::backdrop{background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
  #printReport dt{font-weight:bold}#printReport dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 }
 
-/* Cronograma Gantt: projeção das datas do 5W2H, sem dados duplicados */
+
+/* Cronograma Gantt | SESÉ */
 #openGantt{border-color:#7fb0ff;color:#fff}
 #openGantt:hover{background:var(--navy-3)}
-#lionGantt{margin:24px 0 16px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);scroll-margin-top:88px}
-.gantt-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.gantt-heading h2{font-size:1.2rem}
-.gantt-meta,.gantt-legend{font-size:.78rem;color:#52647a;margin:8px 0 12px;line-height:1.5}
-.gantt-scroll{overflow-x:auto;border:1px solid #d6e0eb;border-radius:4px}
-.lion-gantt-table{width:100%;min-width:1050px;border-collapse:collapse;table-layout:fixed;font-size:.78rem;color:#142c46;background:white}
-.lion-gantt-table th,.lion-gantt-table td{padding:9px 8px;border:1px solid #d6e0eb;vertical-align:middle;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
-.lion-gantt-table th{position:static;background:#edf3fa;font-weight:700}
-.lion-gantt-table tbody tr:nth-child(even) td{background:#f7f9fc}
+#lionGantt{margin:28px 0 20px;background:#fff;border:1px solid #d4dfe9;border-radius:8px;box-shadow:0 4px 18px #10294a0b;overflow:hidden;scroll-margin-top:88px}
+.gantt-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 24px;border-bottom:1px solid #dce5ef;background:#f7f9fc}
+.gantt-heading h2{font-size:1.35rem;letter-spacing:-.025em;margin:4px 0}
+.gantt-heading p{font-size:.76rem;color:#617086;max-width:64ch}
+.gantt-heading .eyebrow{font-size:.62rem}
+.gantt-heading button{background:#0a1b33;color:#fff;border-color:#0a1b33;padding:0 16px}
+.gantt-heading button:hover{background:#1b3a66;color:#fff}
+.gantt-report{padding:22px 24px}
+.gantt-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.gantt-kpi{border:1px solid #dce5ee;border-left:3px solid #1d558d;border-radius:4px;padding:12px 14px;background:#fff}
+.gantt-kpi strong{display:block;font-size:1.45rem;line-height:1.15;font-variant-numeric:tabular-nums;color:#10294a}
+.gantt-kpi span{font-size:.71rem;color:#52647a;font-weight:600;display:block;margin-top:4px}
+.gantt-kpi.done{border-left-color:#187650}.gantt-kpi.late{border-left-color:#b4232f}.gantt-kpi.pending{border-left-color:#a3772b}
+.gantt-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.76rem;color:#52647a;margin:0 0 12px}
+.gantt-meta strong{color:#10294a}
+.gantt-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;font-size:.72rem;color:#52647a}
+.gantt-legend span{display:inline-flex;align-items:center;gap:6px}
+.gantt-key{width:12px;height:9px;border-radius:2px;display:inline-block;background:#3672ad}
+.gantt-key.done{background:#187650}.gantt-key.late{background:#b4232f}.gantt-key.marker{background:#9a6c26;width:8px;height:8px;transform:rotate(45deg);border-radius:0}
+.gantt-key.today{width:0;height:13px;border-left:2px dashed #b77925;background:none;border-radius:0}
+.gantt-note{font-size:.7rem;color:#617086;margin:8px 0 0}
+.gantt-scroll{overflow-x:auto;border:1px solid #ccd9e6;border-radius:5px;max-width:100%}
+.lion-gantt-table{width:100%;min-width:1180px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:.76rem;color:#142c46;background:#fff}
+.lion-gantt-table th,.lion-gantt-table td{padding:11px 10px;border-right:1px solid #dce5ee;border-bottom:1px solid #dce5ee;vertical-align:middle;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.lion-gantt-table th{background:#11284a;color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.035em;text-transform:uppercase}
+.lion-gantt-table th:last-child,.lion-gantt-table td:last-child{border-right:0}
+.lion-gantt-table tbody tr:last-child td{border-bottom:0}
+.lion-gantt-table tbody tr:nth-child(even) td{background:#f6f9fc}
 .lion-gantt-table .gantt-action{width:16%}
-.lion-gantt-table .gantt-what{width:22%}
-.lion-gantt-table .gantt-who{width:12%}
-.lion-gantt-table .gantt-when{width:13%}
-.lion-gantt-table .gantt-axis,.lion-gantt-table .gantt-track-cell{width:37%;padding:5px}
-.gantt-axis-inner{display:flex;align-items:stretch;text-align:center;white-space:normal;font-size:.68rem}
-.gantt-axis-inner span{min-width:0;border-right:1px solid #cbd8e6;padding:4px 0;overflow-wrap:normal}
-.gantt-axis-inner span:last-child{border:0}
-.gantt-track{height:24px;position:relative;background:#f1f5fa;border:1px solid #d6e0eb;overflow:hidden;border-radius:3px}
-.gantt-tick{position:absolute;top:0;bottom:0;border-left:1px solid #cbd8e6}
-.gantt-bar{position:absolute;top:4px;height:14px;background:#0066e8;border-radius:3px;z-index:1}
-.gantt-bar.done{background:#167651}.gantt-bar.late{background:#b4232f}
-.gantt-marker{position:absolute;top:4px;width:12px;height:14px;transform:translateX(-50%);z-index:1;color:#754d12;background:transparent;text-align:center;line-height:14px;font-size:14px}
-.gantt-no-date{font-size:.72rem;color:#805411;padding:3px 6px;text-align:center}
-.gantt-when small{display:block;color:#805411;font-size:.7rem}
-@media(max-width:650px){#lionGantt{padding:12px}.gantt-heading button{width:100%}}
+.lion-gantt-table .gantt-what{width:19%}
+.lion-gantt-table .gantt-who{width:11%}
+.lion-gantt-table .gantt-when{width:14%}
+.lion-gantt-table .gantt-axis,.lion-gantt-table .gantt-track-cell{width:40%;padding:0}
+.gantt-action-title{display:block;font-size:inherit;font-weight:700;color:#10294a;margin-bottom:5px}
+.gantt-status{display:block;font-size:.66rem;line-height:1.35;color:#53667a;font-weight:600}
+.gantt-status.done{color:#166844}.gantt-status.late{color:#a22431}
+.gantt-axis-title{display:block;padding:8px 10px 5px;font-size:.64rem;text-align:center;letter-spacing:.08em}
+.gantt-axis-inner{display:flex;position:relative;align-items:stretch;text-align:center;white-space:normal;font-size:.64rem;background:#eaf0f7;color:#10294a;border-top:1px solid #45617f}
+.gantt-axis-inner span{min-width:0;border-right:1px solid #ccd9e6;padding:6px 0;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:0}
+.gantt-axis-inner span:last-child{border-right:0}
+.gantt-track{height:36px;position:relative;overflow:hidden;background:transparent}
+.gantt-tick{position:absolute;top:0;bottom:0;border-left:1px solid #dce5ee}
+.gantt-tick.alt{background:#e7edf455;border-left:0}
+.gantt-bar{position:absolute;top:9px;height:18px;background:#3672ad;border-radius:3px;z-index:1;box-shadow:inset 0 -2px 0 #00000016}
+.gantt-bar.done{background:#187650}.gantt-bar.late{background:#b4232f}
+.gantt-marker{position:absolute;top:10px;width:14px;height:14px;transform:translateX(-50%);z-index:1;color:#9a6c26;background:transparent;text-align:center;line-height:14px;font-size:16px}
+.gantt-marker.done{color:#187650}.gantt-marker.late{color:#b4232f}
+.gantt-today-line{position:absolute;top:0;bottom:0;border-left:2px dashed #b77925;z-index:2;pointer-events:none}
+.gantt-no-date{font-size:.72rem;color:#805411;padding:10px;text-align:center}
+.gantt-when small{display:block;color:#805411;font-size:.65rem;margin-top:4px}
+.gantt-date-line{display:flex;justify-content:space-between;gap:5px;align-items:baseline;font-variant-numeric:tabular-nums}
+.gantt-date-line span{color:#617086;font-size:.66rem}
+.gantt-date-line b{font-weight:600;white-space:nowrap}
+.gantt-duration{display:block;font-size:.65rem;color:#617086;margin-top:3px}
+@media(max-width:650px){.gantt-heading,.gantt-report{padding:14px}.gantt-heading button{width:100%}.gantt-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gantt-kpi{padding:10px}.gantt-kpi strong{font-size:1.25rem}}
 @media print{
  @page lionGanttPage{size:A4 landscape;margin:10mm}
  #printReport.gantt-print{page:lionGanttPage;font:9pt/1.25 Montserrat,Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- #printReport.gantt-print .lion-gantt-table{min-width:0;font-size:7.5pt}
- #printReport.gantt-print .lion-gantt-table th,#printReport.gantt-print .lion-gantt-table td{padding:2mm 1.2mm}
+ #printReport.gantt-print .plan-brand{padding-bottom:3mm;border-bottom:1pt solid #d4dfe9}
+ #printReport.gantt-print h1{font-size:16pt;margin:4mm 0 1mm}
+ #printReport.gantt-print .gantt-print-project{font-size:11pt;font-weight:700;color:#10294a;margin-bottom:3mm}
+ #printReport.gantt-print .gantt-report{padding:0}
+ #printReport.gantt-print .gantt-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2mm;margin-bottom:3mm;break-inside:avoid}
+ #printReport.gantt-print .gantt-kpi{padding:2mm 3mm}
+ #printReport.gantt-print .gantt-kpi strong{font-size:14pt}
+ #printReport.gantt-print .gantt-kpi span{font-size:7pt}
+ #printReport.gantt-print .lion-gantt-table{min-width:0;font-size:7.6pt}
+ #printReport.gantt-print .lion-gantt-table th,#printReport.gantt-print .lion-gantt-table td{padding:2mm 1.5mm}
+ #printReport.gantt-print .lion-gantt-table .gantt-axis,#printReport.gantt-print .lion-gantt-table .gantt-track-cell{padding:0}
  #printReport.gantt-print .lion-gantt-table thead{display:table-header-group}
  #printReport.gantt-print .lion-gantt-table tr{break-inside:avoid;page-break-inside:avoid}
  #printReport.gantt-print .gantt-axis-inner{font-size:6pt}
- #printReport.gantt-print .gantt-scroll{overflow:visible;border:0}
- #printReport.gantt-print .gantt-track{height:20px}
- #printReport.gantt-print .gantt-bar,#printReport.gantt-print .gantt-marker{top:3px;height:12px;line-height:12px}
- #printReport.gantt-print .gantt-meta,#printReport.gantt-print .gantt-legend{font-size:8pt}
+ #printReport.gantt-print .gantt-axis-title{font-size:7pt}
+ #printReport.gantt-print .gantt-scroll{overflow:visible;border:0;border-radius:0}
+ #printReport.gantt-print .gantt-track{height:26px}
+ #printReport.gantt-print .gantt-bar,#printReport.gantt-print .gantt-marker{top:6px;height:14px;line-height:14px}
+ #printReport.gantt-print .gantt-meta,#printReport.gantt-print .gantt-legend,#printReport.gantt-print .gantt-note,#printReport.gantt-print .gantt-status,#printReport.gantt-print .gantt-date-line span,#printReport.gantt-print .gantt-duration,#printReport.gantt-print .gantt-when small{font-size:7pt}
+ #printReport.gantt-print .gantt-legend{break-inside:avoid;margin-top:3mm}
 }
 
 </style></head><body>
@@ -1039,66 +1081,95 @@ function ganttModel(plan){
  const dates=rows.filter(r=>!r.invalid).flatMap(r=>[r.start,r.end].filter(n=>n!==null));
  return {rows,scale:ganttScale(dates)};
 }
+
+function ganttState(item,today){
+ if(Number(item.row.status)===100)return 'done';
+ if(!item.invalid&&item.end!==null&&today!==null&&item.end<today)return 'late';
+ return '';
+}
 function buildGantt(plan){
- const {rows,scale}=ganttModel(plan),container=element('div');
+ const {rows,scale}=ganttModel(plan),container=element('div');container.className='gantt-report';
  const now=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  const parts=Object.fromEntries(now.map(p=>[p.type,p.value]));
  const today=ganttDay(parts.year+'-'+parts.month+'-'+parts.day);
- const complete=rows.filter(r=>!r.invalid&&r.start!==null&&r.end!==null).length;
- const meta=element('p',rows.length+' ações · '+complete+' com período completo · '+(rows.length-complete)+' sem período completo'+(scale?' · '+ganttDate(scale.first)+' a '+ganttDate(scale.last):''));
- meta.className='gantt-meta';container.append(meta);
- const legend=element('p','Azul: planejada / em andamento · Verde: concluída · Vermelho: prazo vencido e não concluída · ◆: data isolada. Datas são dias corridos, incluindo início e fim.');
- legend.className='gantt-legend';container.append(legend);
+ const inRange=scale&&today!==null&&today>=scale.first&&today<=scale.last;
+ const todayPosition=inRange?(today-scale.first+.5)/scale.days*100:0;
+ const pending=rows.filter(r=>r.invalid||r.start===null||r.end===null).length;
+ const done=rows.filter(r=>ganttState(r,today)==='done').length,late=rows.filter(r=>ganttState(r,today)==='late').length;
+ const kpis=element('div');kpis.className='gantt-kpis';
+ for(const [label,value,cls] of [['Total de ações',rows.length,''],['Concluídas',done,'done'],['Atrasadas',late,'late'],['Datas incompletas / inválidas',pending,'pending']]){
+  const card=element('div');card.className='gantt-kpi '+cls;card.append(element('strong',String(value)),element('span',label));kpis.append(card);
+ }
+ const meta=element('div');meta.className='gantt-meta';
+ meta.append(element('strong',scale?'Período: '+ganttDate(scale.first)+' a '+ganttDate(scale.last):'Período não definido'),element('span','Posição em '+(today===null?'data indisponível':ganttDate(today))));
+ container.append(kpis,meta);
  if(!rows.length){container.append(element('p','Nenhuma ação cadastrada.'));return container}
  const scroll=element('div');scroll.className='gantt-scroll';scroll.tabIndex=0;scroll.setAttribute('aria-label','Cronograma Gantt, role horizontalmente se necessário');
  const table=element('table');table.className='lion-gantt-table';table.setAttribute('aria-label','Cronograma de Gantt do plano');
  const header=table.createTHead().insertRow();
- for(const [label,cls] of [['Ação','gantt-action'],['O quê?','gantt-what'],['Quem?','gantt-who'],['Quando?','gantt-when']]){
+ for(const [label,cls] of [['Ação / Status','gantt-action'],['O quê? · What','gantt-what'],['Quem? · Who','gantt-who'],['Quando? · When','gantt-when']]){
   const th=element('th',label);th.className=cls;th.scope='col';header.append(th);
  }
  const axis=element('th');axis.scope='col';axis.className='gantt-axis';
+ const axisTitle=element('span','Linha do tempo · dias corridos');axisTitle.className='gantt-axis-title';
  const axisInner=element('div');axisInner.className='gantt-axis-inner';
  if(scale){
   for(const slot of scale.slots){
    const label=element('span',ganttDate(slot.start,true));label.style.flex='0 0 '+(slot.length/scale.days*100)+'%';label.title=ganttDate(slot.start)+' a '+ganttDate(slot.start+slot.length-1);axisInner.append(label);
   }
  }else axisInner.append(element('span','Sem datas válidas'));
- axis.append(axisInner);header.append(axis);
+ axis.append(axisTitle,axisInner);header.append(axis);
  const body=table.createTBody();
  for(const item of rows){
-  const {row,index,schedule,start,end,invalid}=item,tr=body.insertRow();
-  for(const value of [numberedAction(row,index),cellValue(row,'what')||'Não definido',cellValue(row,'who')||'Não definido'])tr.insertCell().textContent=value;
+  const {row,index,schedule,start,end,invalid}=item,tr=body.insertRow(),state=ganttState(item,today);
+  const action=tr.insertCell(),title=element('strong',numberedAction(row,index));title.className='gantt-action-title';
+  const status=element('span',statusLabel(cellValue(row,'status'))+(state==='late'?' · Atrasada':''));status.className='gantt-status '+state;action.append(title,status);
+  for(const value of [cellValue(row,'what')||'Não definido',cellValue(row,'who')||'Não definido'])tr.insertCell().textContent=value;
   const when=tr.insertCell();when.className='gantt-when';
-  when.textContent=(schedule.start?'Início: '+(start===null?schedule.start:ganttDate(start)):'')+(schedule.end?(schedule.start?'\n':'')+'Fim: '+(end===null?schedule.end:ganttDate(end)):'')||schedule.previous||'Sem prazo';
-  if(invalid||start===null||end===null)when.append(element('small',invalid?'Período inválido':start===null&&end===null?'Sem período definido':start===null?'Falta início':'Falta fim'));
+  for(const [label,raw,day] of [['Início',schedule.start,start],['Fim',schedule.end,end]]){
+   const line=element('div');line.className='gantt-date-line';line.append(element('span',label),element('b',day===null?(raw||'Pendente'):ganttDate(day)));when.append(line);
+  }
+  if(invalid||start===null||end===null)when.append(element('small',invalid?'Período inválido':schedule.previous?'Prazo anterior: '+schedule.previous:start===null&&end===null?'Sem período definido':start===null?'Falta início':'Falta fim'));
+  else{const duration=element('span',(end-start+1)+' '+(end===start?'dia corrido':'dias corridos'));duration.className='gantt-duration';when.append(duration)}
   const cell=tr.insertCell();cell.className='gantt-track-cell';
   if(invalid||!scale||(start===null&&end===null)){
    const msg=element('div',invalid?'Revisar datas':'Sem data definida');msg.className='gantt-no-date';cell.append(msg);continue;
   }
   const track=element('div');track.className='gantt-track';
-  for(const slot of scale.slots.slice(1)){
-   const tick=element('span');tick.className='gantt-tick';tick.style.left=(slot.start-scale.first)/scale.days*100+'%';track.append(tick);
+  for(const [i,slot] of scale.slots.entries()){
+   const tick=element('span');tick.className='gantt-tick'+(i%2===1?' alt':'');tick.style.left=(slot.start-scale.first)/scale.days*100+'%';tick.style.width=slot.length/scale.days*100+'%';track.append(tick);
+   if(i>0){const line=element('span');line.className='gantt-tick';line.style.left=tick.style.left;track.append(line)}
   }
   if(start!==null&&end!==null){
-   const bar=element('span');bar.className='gantt-bar'+(Number(row.status)===100?' done':today!==null&&end<today?' late':'');
+   const bar=element('span');bar.className='gantt-bar '+state;
    bar.style.left=(start-scale.first)/scale.days*100+'%';bar.style.width=(end-start+1)/scale.days*100+'%';
-   bar.title=ganttDate(start)+' a '+ganttDate(end)+' · '+statusLabel(cellValue(row,'status'));
+   bar.title=ganttDate(start)+' a '+ganttDate(end)+' · '+status.textContent;
    bar.setAttribute('role','img');bar.setAttribute('aria-label',bar.title);track.append(bar);
   }else{
-   const marker=element('span','◆');marker.className='gantt-marker';marker.style.left='clamp(6px, '+((start??end)-scale.first+.5)/scale.days*100+'%, calc(100% - 6px))';
+   const marker=element('span','◆');marker.className='gantt-marker '+state;marker.style.left='clamp(7px, '+(((start??end)-scale.first+.5)/scale.days*100)+'%, calc(100% - 7px))';
    marker.title=(start!==null?'Início: ':'Fim: ')+ganttDate(start??end);marker.setAttribute('role','img');marker.setAttribute('aria-label',marker.title);track.append(marker);
   }
+  if(inRange){const line=element('span');line.className='gantt-today-line';line.style.left=todayPosition+'%';line.title='Hoje: '+ganttDate(today);track.append(line)}
   cell.append(track);
  }
- scroll.append(table);container.append(scroll);return container;
+ scroll.append(table);container.append(scroll);
+ const legend=element('div');legend.className='gantt-legend';
+ for(const [label,cls] of [['Planejada / em andamento',''],['Concluída','done'],['Prazo vencido','late'],['Data isolada','marker'],['Hoje','today']]){
+  if(cls==='today'&&!inRange)continue;
+  const item=element('span'),key=element('i');key.className='gantt-key '+cls;key.setAttribute('aria-hidden','true');item.append(key,document.createTextNode(label));legend.append(item);
+ }
+ const note=element('p','Período em dias corridos, incluindo início e fim. Ações sem as duas datas não recebem uma barra de duração. Indicadores podem se sobrepor.');note.className='gantt-note';container.append(legend,note);
+ return container;
 }
 function renderGantt(plan){
  const section=$('lionGantt');section.replaceChildren();section.hidden=!plan;
  if(!plan)return;
  const heading=element('div');heading.className='gantt-heading';
- const button=element('button','Imprimir Gantt / PDF');button.type='button';button.className='secondary';
+ const copy=element('div'),label=element('span','Gestão de prazos · 5W2H');label.className='eyebrow';
+ copy.append(label,element('h2','Cronograma de Gantt'),element('p',plan.name));
+ const button=element('button','Imprimir cronograma / PDF');button.type='button';button.className='secondary';
  button.onclick=()=>{lionPrintMode='gantt';preparePrint();window.print()};
- heading.append(element('h2','Cronograma de Gantt'),button);
+ heading.append(copy,button);
  section.append(heading,buildGantt(plan));
 }
 
@@ -1717,7 +1788,8 @@ function preparePrint(){
  const cardName=plan.name.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim();
  if(lionPrintMode==='gantt'){
    document.title='Cronograma Gantt SESÉ - '+cardName;
-   root.append(document.querySelector('#workspace .plan-brand').cloneNode(true),element('h1','Cronograma de Gantt · '+plan.name),buildGantt(plan));
+   const project=element('p',plan.name);project.className='gantt-print-project';
+   root.append(document.querySelector('#workspace .plan-brand').cloneNode(true),element('h1','Cronograma de Gantt'),project,buildGantt(plan));
    return;
  }
  document.title='5W2H SESÉ - '+cardName;
